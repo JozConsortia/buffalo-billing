@@ -16,7 +16,8 @@ backend/data/
 *.trace.db
 
 # editor / tool leftovers
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .idea/
 .github/modernize/
 backend/.github/
