@@ -13,9 +13,8 @@ export interface AppUser {
 
 export type StockStatus = 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'
 export type DocType = 'INVOICE' | 'QUOTE'
-export type DocStatus = 'UNPAID' | 'PAID' | 'CANCELLED' | 'SENT' | 'ACCEPTED' | 'DECLINED'
+export type DocStatus = 'UNPAID' | 'PART_PAID' | 'PAID' | 'CANCELLED' | 'SENT' | 'ACCEPTED' | 'DECLINED'
 
-export const INVOICE_STATUSES: DocStatus[] = ['UNPAID', 'PAID']
 export const QUOTE_STATUSES: DocStatus[] = ['SENT', 'ACCEPTED', 'DECLINED']
 
 export interface Part {
@@ -39,6 +38,15 @@ export interface PartInput {
   reorderLevel: number
 }
 
+export interface PriceListRow {
+  partNumber: string
+  name?: string
+  description?: string
+  unitPrice: number
+  quantity?: number
+  reorderLevel?: number
+}
+
 export interface StockMovement {
   id: number
   change: number
@@ -58,6 +66,29 @@ export interface Line {
   amount: number
 }
 
+export interface Vehicle {
+  make: string
+  model: string
+  year: string
+  registration: string
+  engineOrVin: string
+}
+
+export interface PaymentInput {
+  amount: number
+  receivedOn: string
+  reference: string
+  requestId: string
+}
+
+export interface Payment extends Omit<PaymentInput, 'requestId' | 'reference'> {
+  id: number
+  reference: string | null
+  recordedBy: string | null
+  voidedAt: string | null
+  voidedBy: string | null
+}
+
 export interface SalesDoc {
   id: number
   type: DocType
@@ -69,8 +100,10 @@ export interface SalesDoc {
   customerPhone: string | null
   customerEmail: string | null
   customerAddress: string | null
+  vehicle: Vehicle | null
   discount: number
   vatEnabled: boolean
+  vatInclusive: boolean
   vatRate: number
   subtotal: number
   vatAmount: number
@@ -79,6 +112,9 @@ export interface SalesDoc {
   status: DocStatus
   fromQuote: string | null
   convertedInvoice: string | null
+  amountPaid: number
+  balanceDue: number
+  payments: Payment[]
   lines: Line[]
   createdBy: string | null
   createdAt: string
@@ -99,8 +135,10 @@ export interface DocInput {
   customerPhone: string
   customerEmail: string
   customerAddress: string
+  vehicle: Vehicle
   discount: number
   vatEnabled: boolean
+  vatInclusive: boolean
   notes: string
   status: DocStatus | null
   lines: LineInput[]
@@ -133,6 +171,7 @@ export interface Dashboard {
   totalInvoiced: number
   totalPaid: number
   outstanding: number
+  monthVat: number
   openQuotes: number
   partsInStock: number
   partsLowStock: number

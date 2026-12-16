@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
 import { DocumentView, ScaledPage, type DocViewModel } from '../components/DocumentView'
 import { Icon } from '../components/Icon'
+import { InvoicePayments } from '../components/InvoicePayments'
 import { ClearInput, ClearTextarea, StatusBadge } from '../components/ui'
-import { addDays, money, round2, statusLabel, todayISO } from '../format'
+import { addDays, displayStatus, money, round2, statusLabel, todayISO } from '../format'
+import { quoteWhatsAppUrl } from '../quoteShare'
 import {
-  INVOICE_STATUSES, QUOTE_STATUSES,
-  type DocInput, type DocStatus, type DocType, type Part, type SalesDoc, type Settings,
+  QUOTE_STATUSES,
+  type DocInput, type DocStatus, type DocType, type Part, type SalesDoc, type Settings, type Vehicle,
 } from '../types'
 
 interface LineDraft {
@@ -23,31 +25,57 @@ interface Props {
   printOnMount: boolean
   parts: Part[]
   settings: Settings
+  draftOwner: string
+  isAdmin: boolean
   onSaved: (doc: SalesDoc, print: boolean) => void
+  onDiscard: () => void
   toast: (msg: string, error?: boolean) => void
 }
 
 let nextKey = 1
 const blankLine = (): LineDraft => ({ key: nextKey++, partId: null, description: '', quantity: '1', unitPrice: '' })
 const num = (s: string) => { const n = parseFloat(s); return Number.isFinite(n) ? n : 0 }
+const blankVehicle: Vehicle = { make: '', model: '', year: '', registration: '', engineOrVin: '' }
+const vehicleFields = [
+  ['make', 'Make', 60], ['model', 'Model', 80], ['year', 'Year', 12],
+  ['registration', 'Registration', 40], ['engineOrVin', 'Engine size or VIN', 60],
+] as const
+type Draft = Omit<DocInput, 'type' | 'discount' | 'lines'> & { discount: string; lines: LineDraft[] }
 
-export function Editor({ initial, newType, printOnMount, parts, settings, onSaved, toast }: Props) {
+function loadDraft(key: string): Draft | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? 'null') as Draft | null
+    return value && Array.isArray(value.lines) && typeof value.customerName === 'string' ? value : null
+  } catch { return null }
+}
+
+function removeDraft(key: string) {
+  try { localStorage.removeItem(key) } catch { /* storage may be unavailable */ }
+}
+
+export function Editor({ initial, newType, printOnMount, parts, settings, draftOwner, isAdmin, onSaved, onDiscard, toast }: Props) {
   const type: DocType = initial?.type ?? newType
   const isInv = type === 'INVOICE'
   const defaultDays = isInv ? settings.paymentTermsDays : settings.quoteValidDays
 
-  const [date, setDate] = useState(initial?.date ?? todayISO())
-  const [dueDate, setDueDate] = useState(initial?.dueDate ?? addDays(todayISO(), defaultDays))
-  const [customerName, setCustomerName] = useState(initial?.customerName ?? '')
-  const [customerPhone, setCustomerPhone] = useState(initial?.customerPhone ?? '')
-  const [customerEmail, setCustomerEmail] = useState(initial?.customerEmail ?? '')
-  const [customerAddress, setCustomerAddress] = useState(initial?.customerAddress ?? '')
-  const [discount, setDiscount] = useState(String(initial?.discount ?? 0))
-  const [vatEnabled, setVatEnabled] = useState(initial?.vatEnabled ?? false)
-  const [notes, setNotes] = useState(initial?.notes ?? '')
-  const [status, setStatus] = useState<DocStatus>(initial?.status ?? (isInv ? 'UNPAID' : 'SENT'))
+  const cancelled = initial?.status === 'CANCELLED'
+  const draftKey = `buffalo:draft:v1:${draftOwner}:${initial?.id ?? type}`
+  const [draft] = useState(() => cancelled ? null : loadDraft(draftKey))
+  const [date, setDate] = useState(draft?.date ?? initial?.date ?? todayISO())
+  const [dueDate, setDueDate] = useState(draft?.dueDate ?? initial?.dueDate ?? addDays(todayISO(), defaultDays))
+  const [customerName, setCustomerName] = useState(draft?.customerName ?? initial?.customerName ?? '')
+  const [customerPhone, setCustomerPhone] = useState(draft?.customerPhone ?? initial?.customerPhone ?? '')
+  const [customerEmail, setCustomerEmail] = useState(draft?.customerEmail ?? initial?.customerEmail ?? '')
+  const [customerAddress, setCustomerAddress] = useState(draft?.customerAddress ?? initial?.customerAddress ?? '')
+  const [vehicle, setVehicle] = useState({ ...blankVehicle, ...initial?.vehicle, ...draft?.vehicle })
+  const [discount, setDiscount] = useState(draft?.discount ?? String(initial?.discount ?? 0))
+  const [vatEnabled, setVatEnabled] = useState(draft?.vatEnabled ?? initial?.vatEnabled ?? false)
+  const [vatInclusive, setVatInclusive] = useState(draft?.vatInclusive ?? initial?.vatInclusive ?? false)
+  const [notes, setNotes] = useState(draft?.notes ?? initial?.notes ?? '')
+  const [status, setStatus] = useState<DocStatus>((isInv ? null : draft?.status) ?? initial?.status ?? (isInv ? 'UNPAID' : 'SENT'))
   const [lines, setLines] = useState<LineDraft[]>(() =>
-    initial?.lines.length
+    draft?.lines.length ? draft.lines.map(l => ({ ...l, key: nextKey++ }))
+    : initial?.lines.length
       ? initial.lines.map(l => ({
           key: nextKey++, partId: l.partId, description: l.description,
           quantity: String(l.quantity), unitPrice: String(l.unitPrice),
@@ -55,8 +83,24 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
       : [blankLine()])
   const [busy, setBusy] = useState(false)
   const [pastDocs, setPastDocs] = useState<SalesDoc[]>([])
+  const [draftUnavailable, setDraftUnavailable] = useState(false)
+  const draftText = JSON.stringify({
+    date, dueDate, customerName, customerPhone, customerEmail, customerAddress, vehicle,
+    discount, vatEnabled, vatInclusive, notes, status, lines,
+  } satisfies Draft)
+  const [initialForm] = useState(() => draft ? null : draftText)
+  const hasDraft = draftText !== initialForm
 
-  const cancelled = initial?.status === 'CANCELLED'
+  useEffect(() => {
+    if (cancelled) return
+    try {
+      if (hasDraft) localStorage.setItem(draftKey, draftText)
+      else removeDraft(draftKey)
+    } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Report failures from browser storage.
+      setDraftUnavailable(true)
+    }
+  }, [cancelled, draftKey, draftText, hasDraft])
   const partById = useMemo(() => new Map(parts.map(p => [p.id, p])), [parts])
 
   // stock already taken off the shelf by this (saved) invoice can be re-used when editing it
@@ -112,16 +156,17 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
     const subtotal = round2(viewLines.reduce((s, l) => s + l.amount, 0))
     const disc = Math.min(round2(num(discount)), subtotal)
     const vatRate = initial?.vatRate ?? settings.vatRate
-    const vatAmount = vatEnabled ? round2((subtotal - disc) * vatRate / 100) : 0
+    const inclusive = vatEnabled && vatInclusive
+    const vatAmount = vatEnabled ? round2((subtotal - disc) * vatRate / (inclusive ? 100 + vatRate : 100)) : 0
     const nextNo = String(isInv ? settings.nextInvoiceNo : settings.nextQuoteNo).padStart(3, '0')
     return {
       type, displayNumber: initial?.displayNumber ?? (isInv ? nextNo : 'Q' + nextNo),
-      date, dueDate, customerName, customerPhone, customerEmail, customerAddress,
-      lines: viewLines, subtotal, discount: disc, vatEnabled, vatRate, vatAmount,
-      total: round2(subtotal - disc + vatAmount), notes, status: initial?.status === 'CANCELLED' ? 'CANCELLED' : status,
+      date, dueDate, customerName, customerPhone, customerEmail, customerAddress, vehicle,
+      lines: viewLines, subtotal, discount: disc, vatEnabled, vatInclusive: inclusive, vatRate, vatAmount,
+      total: round2(subtotal - disc + (inclusive ? 0 : vatAmount)), notes, status,
     }
-  }, [lines, discount, vatEnabled, date, dueDate, customerName, customerPhone, customerEmail,
-    customerAddress, notes, status, initial, settings, type, isInv])
+  }, [lines, discount, vatEnabled, vatInclusive, date, dueDate, customerName, customerPhone, customerEmail,
+    customerAddress, vehicle, notes, status, initial, settings, type, isInv])
 
   // ---- line editing ----
   const updateLine = (key: number, patch: Partial<LineDraft>) =>
@@ -147,15 +192,15 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
   }
 
   // ---- clearing ----
-  const hasCustomer = !!(customerName || customerPhone || customerEmail || customerAddress)
+  const hasCustomer = !!(customerName || customerPhone || customerEmail || customerAddress || Object.values(vehicle).some(Boolean))
   const hasItems = lines.some(l => l.partId || l.description || l.unitPrice || l.quantity !== '1')
   const clearCustomer = () => {
-    setCustomerName(''); setCustomerPhone(''); setCustomerEmail(''); setCustomerAddress('')
+    setCustomerName(''); setCustomerPhone(''); setCustomerEmail(''); setCustomerAddress(''); setVehicle(blankVehicle)
   }
   const clearItems = () => setLines([blankLine()])
   const clearForm = () => {
-    if (!confirm('Clear everything on this form? Nothing is saved until you press Save.')) return
-    clearCustomer(); clearItems(); setDiscount('0'); setVatEnabled(false); setNotes('')
+    if (!confirm('Clear everything on this form? The saved document stays as it is.')) return
+    clearCustomer(); clearItems(); setDiscount('0'); setVatEnabled(false); setVatInclusive(false); setNotes('')
   }
 
   // ---- save ----
@@ -168,9 +213,9 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
 
     const input: DocInput = {
       type, date, dueDate: dueDate || null,
-      customerName, customerPhone, customerEmail, customerAddress,
-      discount: num(discount), vatEnabled, notes,
-      status: initial ? status : null,
+      customerName, customerPhone, customerEmail, customerAddress, vehicle,
+      discount: num(discount), vatEnabled, vatInclusive, notes,
+      status: initial && !isInv ? status : null,
       lines: used.map(l => ({
         partId: l.partId,
         description: l.description,
@@ -181,6 +226,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
     setBusy(true)
     try {
       const saved = initial ? await api.updateDoc(initial.id, input) : await api.createDoc(input)
+      removeDraft(draftKey)
       toast(`${isInv ? 'Invoice' : 'Quotation'} ${saved.displayNumber} saved`)
       onSaved(saved, print)
     } catch (e) {
@@ -203,7 +249,6 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
     }
   }
 
-  const statuses = isInv ? INVOICE_STATUSES : QUOTE_STATUSES
   const title = `${initial ? '' : 'New '}${isInv ? 'Invoice' : 'Quotation'} ${view.displayNumber}`
 
   return (
@@ -213,7 +258,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
           <div>
             <div className="row gap">
               <span className={'type-pill ' + (isInv ? 'inv' : 'quo')}>{isInv ? 'Invoice' : 'Quotation'}</span>
-              {initial && <StatusBadge status={initial.status} />}
+              {initial && <StatusBadge status={displayStatus(initial)} />}
               {initial?.fromQuote && <span className="muted small">from quote {initial.fromQuote}</span>}
               {initial?.convertedInvoice && <span className="muted small">Invoiced as {initial.convertedInvoice}</span>}
             </div>
@@ -225,6 +270,16 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
           <div className="alert"><Icon name="ban" /> This invoice is cancelled and its parts were put back in stock. Re-activate it to edit.</div>
         )}
 
+        {initial && isInv && <InvoicePayments invoice={initial} isAdmin={isAdmin} onUpdated={onSaved} toast={toast} />}
+        {!cancelled && hasDraft && <div className="draft-note row between">
+          <span className="muted small">{draftUnavailable ? 'Draft storage is unavailable. Save before leaving.' : 'Draft saved on this browser'}</span>
+          <button type="button" className="link small" disabled={busy} onClick={() => {
+            if (confirm('Discard unsaved edits?')) {
+              removeDraft(draftKey)
+              onDiscard()
+            }
+          }}>Discard draft</button>
+        </div>}
         <fieldset disabled={cancelled || busy}>
           <div className="card">
             <h3><span className="step">1</span> Customer
@@ -238,8 +293,8 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
               <label>Phone<ClearInput type="tel" value={customerPhone} onValue={setCustomerPhone} /></label>
               <label>Email<ClearInput type="email" value={customerEmail} onValue={setCustomerEmail} /></label>
             </div>
-            <label>Address / vehicle details
-              <ClearTextarea rows={2} value={customerAddress} placeholder="Optional (e.g. Toyota Hilux, ABC 123 GP)"
+            <label>Customer address
+              <ClearTextarea rows={2} value={customerAddress} placeholder="Optional"
                              onValue={setCustomerAddress} />
             </label>
             <div className="grid2">
@@ -252,6 +307,12 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
               <label>{isInv ? 'Due date' : 'Valid until'}
                 <input type="date" value={dueDate ?? ''} onChange={e => setDueDate(e.target.value)} />
               </label>
+            </div>
+            <h3>Vehicle details</h3>
+            <div className="grid2">
+              {vehicleFields.map(([key, label, maxLength]) => <label key={key}>{label}
+                <ClearInput value={vehicle[key]} maxLength={maxLength} onValue={value => setVehicle(v => ({ ...v, [key]: value }))} />
+              </label>)}
             </div>
           </div>
 
@@ -323,25 +384,31 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
               <label>Discount (R)
                 <ClearInput type="number" min={0} step="0.01" value={discount} onValue={setDiscount} />
               </label>
-              <label className="check">
-                <input type="checkbox" checked={vatEnabled} onChange={e => setVatEnabled(e.target.checked)} />
-                Add VAT ({initial?.vatRate ?? settings.vatRate}%)
+              <label>VAT ({initial?.vatRate ?? settings.vatRate}%)
+                <select value={!vatEnabled ? 'none' : vatInclusive ? 'inclusive' : 'exclusive'} onChange={e => {
+                  setVatEnabled(e.target.value !== 'none')
+                  setVatInclusive(e.target.value === 'inclusive')
+                }}>
+                  <option value="none">No VAT</option>
+                  <option value="exclusive">Prices exclude VAT</option>
+                  <option value="inclusive">Prices include VAT</option>
+                </select>
               </label>
             </div>
             <label>Notes (shown on the document)
               <ClearTextarea rows={2} value={notes} onValue={setNotes} />
             </label>
-            {initial && !cancelled && (
+            {initial && !isInv && (
               <label>Status
                 <select value={status} onChange={e => setStatus(e.target.value as DocStatus)}>
-                  {statuses.map(s => <option key={s} value={s}>{statusLabel(s)}</option>)}
+                  {QUOTE_STATUSES.map(s => <option key={s} value={s}>{statusLabel(s)}</option>)}
                 </select>
               </label>
             )}
             <div className="sum-box">
               <div><span>Subtotal</span><span>{money(view.subtotal)}</span></div>
               {view.discount > 0 && <div><span>Discount</span><span>-{money(view.discount)}</span></div>}
-              {view.vatEnabled && <div><span>VAT ({view.vatRate}%)</span><span>{money(view.vatAmount)}</span></div>}
+              {view.vatEnabled && <div><span>{view.vatInclusive ? 'Included VAT' : 'VAT'} ({view.vatRate}%)</span><span>{money(view.vatAmount)}</span></div>}
               <div className="grand"><span>Total</span><span>{money(view.total)}</span></div>
             </div>
           </div>
@@ -358,6 +425,9 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
             </button>
           )}
           {cancelled && <button className="btn" disabled={busy} onClick={() => window.print()}><Icon name="printer" /> Print</button>}
+          {initial && !isInv && <a className="btn" href={quoteWhatsAppUrl(initial, settings)} target="_blank" rel="noopener noreferrer">
+            Send saved quote on WhatsApp
+          </a>}
           {initial && !isInv && !initial.convertedInvoice && (
             <button className="btn accent" disabled={busy}
                     onClick={() => action(() => api.convert(initial.id), 'Invoice {no} created – parts taken from stock')}>

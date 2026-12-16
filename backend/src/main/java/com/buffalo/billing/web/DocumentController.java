@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,6 +77,16 @@ public class DocumentController {
         return DocumentResponse.of(service.convertToInvoice(id), null);
     }
 
+    @PostMapping("/documents/{id}/payments")
+    public DocumentResponse recordPayment(@PathVariable Long id, @Valid @RequestBody PaymentRequest req) {
+        return DocumentResponse.of(service.recordPayment(id, req), null);
+    }
+
+    @DeleteMapping("/documents/{id}/payments/{paymentId}")
+    public DocumentResponse voidPayment(@PathVariable Long id, @PathVariable Long paymentId) {
+        return DocumentResponse.of(service.voidPayment(id, paymentId), null);
+    }
+
     @DeleteMapping("/documents/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
@@ -89,11 +100,14 @@ public class DocumentController {
                 .filter(d -> d.getType() == DocumentType.INVOICE && d.getStatus() != DocumentStatus.CANCELLED)
                 .toList();
         var parts = partService.list();
+        YearMonth month = YearMonth.now();
         return new Dashboard(
                 invoices.size(),
                 sum(invoices, d -> true),
-                sum(invoices, d -> d.getStatus() == DocumentStatus.PAID),
-                sum(invoices, d -> d.getStatus() == DocumentStatus.UNPAID),
+                invoices.stream().map(SalesDocument::amountPaid).reduce(BigDecimal.ZERO, BigDecimal::add),
+                invoices.stream().map(SalesDocument::balanceDue).reduce(BigDecimal.ZERO, BigDecimal::add),
+                invoices.stream().filter(d -> YearMonth.from(d.getDate()).equals(month))
+                        .map(SalesDocument::getVatAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
                 docs.stream().filter(d -> d.getType() == DocumentType.QUOTE && d.getStatus() == DocumentStatus.SENT).count(),
                 parts.stream().filter(p -> p.getStatus() == StockStatus.IN_STOCK).count(),
                 parts.stream().filter(p -> p.getStatus() == StockStatus.LOW_STOCK).count(),

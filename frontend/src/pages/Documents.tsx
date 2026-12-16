@@ -13,13 +13,13 @@ interface Props {
   isAdmin: boolean
 }
 
-type Filter = 'ALL' | 'INVOICE' | 'QUOTE' | 'UNPAID' | 'OVERDUE' | 'OPEN_QUOTES'
+type Filter = 'ALL' | 'INVOICE' | 'QUOTE' | 'OUTSTANDING' | 'OVERDUE' | 'OPEN_QUOTES'
 
 const FILTERS: { key: Filter; label: string; test: (d: SalesDoc) => boolean }[] = [
   { key: 'ALL', label: 'All', test: () => true },
   { key: 'INVOICE', label: 'Invoices', test: d => d.type === 'INVOICE' },
   { key: 'QUOTE', label: 'Quotations', test: d => d.type === 'QUOTE' },
-  { key: 'UNPAID', label: 'Unpaid', test: d => d.type === 'INVOICE' && d.status === 'UNPAID' },
+  { key: 'OUTSTANDING', label: 'Outstanding', test: d => d.type === 'INVOICE' && d.balanceDue > 0 },
   { key: 'OVERDUE', label: 'Overdue', test: d => displayStatus(d) === 'OVERDUE' },
   { key: 'OPEN_QUOTES', label: 'Open quotes', test: d => d.type === 'QUOTE' && d.status === 'SENT' },
 ]
@@ -129,12 +129,17 @@ export function Documents({ onOpen, onNew, onStockChanged, toast, isAdmin }: Pro
                     <td className="nowrap">{longDate(d.date)}</td>
                     <td className="muted">{d.createdBy ?? ''}</td>
                     <td className="r nowrap"><b>{money(d.total)}</b></td>
-                    <td><StatusBadge status={displayStatus(d)} /></td>
+                    <td>
+                      <StatusBadge status={displayStatus(d)} />
+                      {d.status === 'PART_PAID' && <div className="muted small">
+                        {displayStatus(d) === 'OVERDUE' && 'Part paid · '}{money(d.balanceDue)} outstanding
+                      </div>}
+                    </td>
                     <td className="actions" onClick={e => e.stopPropagation()}>
-                      {inv && d.status === 'UNPAID' && (
+                      {inv && (d.status === 'UNPAID' || d.status === 'PART_PAID') && (
                         <button className="btn small ok" title="Mark as paid"
-                                onClick={() => run(() => api.setStatus(d.id, 'PAID'), `Invoice ${d.displayNumber} marked paid`)}>
-                          <Icon name="check" size={15} /> Paid
+                                onClick={() => onOpen(d)}>
+                          <Icon name="wallet" size={15} /> Record payment
                         </button>
                       )}
                       {!inv && !d.convertedInvoice && (

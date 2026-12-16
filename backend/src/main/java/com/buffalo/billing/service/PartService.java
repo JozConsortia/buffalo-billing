@@ -6,11 +6,15 @@ import com.buffalo.billing.repo.PartRepository;
 import com.buffalo.billing.repo.SalesDocumentRepository;
 import com.buffalo.billing.repo.StockMovementRepository;
 import com.buffalo.billing.web.Dto.PartRequest;
+import com.buffalo.billing.web.Dto.PriceListRow;
+import com.buffalo.billing.web.Dto.PriceListResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Locale;
+import java.util.TreeMap;
 
 @Service
 public class PartService {
@@ -66,6 +70,38 @@ public class PartService {
             changeStock(p, delta, "Stock count corrected");
         }
         return p;
+    }
+
+    /** Match by part number and keep existing stock and its movement history. */
+    @Transactional
+    public PriceListResult importPrices(List<PriceListRow> rows) {
+        var byNumber = new TreeMap<String, PriceListRow>();
+        for (PriceListRow row : rows) {
+            if (byNumber.putIfAbsent(row.partNumber().trim().toUpperCase(Locale.ROOT), row) != null) {
+                throw new BusinessException("Part number " + row.partNumber().trim() + " appears more than once");
+            }
+        }
+        int added = 0;
+        for (PriceListRow row : byNumber.values()) {
+            String number = row.partNumber().trim();
+            var existing = parts.findByPartNumberIgnoreCase(number);
+            if (existing.isEmpty()) {
+                if (row.name() == null || row.name().isBlank()) {
+                    throw new BusinessException("New part " + number + " needs a name");
+                }
+                create(new PartRequest(number, row.name(), row.description(), row.unitPrice(),
+                        row.quantity() == null ? 0 : row.quantity(), row.reorderLevel() == null ? 2 : row.reorderLevel()));
+                added++;
+            } else {
+                Part part = existing.get();
+                if (!part.isActive()) throw new BusinessException("Part " + number + " is inactive");
+                if (row.name() != null && !row.name().isBlank()) part.setName(row.name().trim());
+                if (row.description() != null) part.setDescription(row.description().trim());
+                if (row.reorderLevel() != null) part.setReorderLevel(row.reorderLevel());
+                part.setUnitPrice(row.unitPrice().setScale(2, RoundingMode.UNNECESSARY));
+            }
+        }
+        return new PriceListResult(added, rows.size() - added);
     }
 
     /** Add stock (delivery) or remove it (damaged, lost…). */

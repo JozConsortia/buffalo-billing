@@ -6,8 +6,11 @@ import com.buffalo.billing.service.DocumentService;
 import com.buffalo.billing.service.PartService;
 import com.buffalo.billing.service.SettingsService;
 import com.buffalo.billing.web.Dto.DocumentRequest;
+import com.buffalo.billing.web.Dto.DocumentResponse;
 import com.buffalo.billing.web.Dto.LineRequest;
 import com.buffalo.billing.web.Dto.PartRequest;
+import com.buffalo.billing.web.Dto.PaymentRequest;
+import com.buffalo.billing.web.Dto.PriceListRow;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -152,6 +155,57 @@ class StockRulesTest {
         SalesDocument newInvoice = docs.create(new DocumentRequest(DocumentType.INVOICE, LocalDate.now(), null,
                 "X", null, null, null, new BigDecimal("20.00"), true, null, null, lines));
         assertThat(newInvoice.getVatRate()).isEqualByComparingTo("20.00");
+    }
+
+    @Test
+    void recordsPartPaymentAndReversalWithoutTouchingStock() {
+        Part part = part("PAY", 3);
+        var invoice = docs.create(req(DocumentType.INVOICE,
+                new LineRequest(part.getId(), null, 1, new BigDecimal("1000.00"))));
+        var input = new PaymentRequest(new BigDecimal("400.00"), LocalDate.now(), "Deposit", "deposit-1");
+        var partial = docs.recordPayment(invoice.getId(), input);
+        var response = DocumentResponse.of(partial, null);
+        assertThat(response.status()).isEqualTo("PART_PAID");
+        assertThat(response.amountPaid()).isEqualByComparingTo("400");
+        assertThat(response.balanceDue()).isEqualByComparingTo("600");
+        assertThat(docs.recordPayment(invoice.getId(), input).getPayments()).hasSize(1);
+        var finalPayment = docs.recordPayment(invoice.getId(),
+                new PaymentRequest(new BigDecimal("600"), LocalDate.now(), null, "deposit-2"));
+        assertThat(finalPayment.getStatus()).isEqualTo(DocumentStatus.PAID);
+        assertThat(finalPayment.balanceDue()).isEqualByComparingTo("0");
+        var reverted = docs.voidPayment(invoice.getId(), partial.getPayments().stream()
+                .filter(p -> "Deposit".equals(p.getReference())).findFirst().orElseThrow().getId());
+        assertThat(reverted.balanceDue()).isEqualByComparingTo("400");
+        assertThat(reverted.getPayments()).hasSize(2);
+        assertThat(qty(part)).isEqualTo(2);
+    }
+
+    @Test
+    void vatInclusiveQuoteKeepsGrossPriceAndVehicleOnInvoice() {
+        Vehicle vehicle = new Vehicle("Toyota", "Corolla", "2015", "ABC123GP", "1.6");
+        var quote = docs.create(new DocumentRequest(DocumentType.QUOTE, LocalDate.now(), null,
+                "Example", null, null, null, new BigDecimal("15.00"), true, null, null,
+                List.of(new LineRequest(null, "Labour", 1, new BigDecimal("115.00"))), vehicle, true));
+        assertThat(quote.getTotal()).isEqualByComparingTo("100.00");
+        assertThat(quote.getVatAmount()).isEqualByComparingTo("13.04");
+        var invoice = docs.convertToInvoice(quote.getId());
+        assertThat(invoice.isVatInclusive()).isTrue();
+        assertThat(invoice.getVatAmount()).isEqualByComparingTo("13.04");
+        assertThat(invoice.getVehicle()).isEqualTo(vehicle);
+    }
+
+    @Test
+    void priceListUpdatesExistingPricesWithoutChangingStock() {
+        Part existing = part("OLD", 8);
+        var result = parts.importPrices(List.of(
+                new PriceListRow("old", null, null, new BigDecimal("120.00"), 1, null),
+                new PriceListRow("NEW", "New filter", null, new BigDecimal("42.25"), 3, null)));
+        assertThat(result.added()).isEqualTo(1);
+        assertThat(result.updated()).isEqualTo(1);
+        assertThat(parts.get(existing.getId()).getUnitPrice()).isEqualByComparingTo("120");
+        assertThat(qty(existing)).isEqualTo(8);
+        assertThat(parts.list()).filteredOn(p -> "NEW".equals(p.getPartNumber())).singleElement()
+                .satisfies(p -> assertThat(p.getQuantity()).isEqualTo(3));
     }
 
     @Test

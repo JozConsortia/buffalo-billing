@@ -36,6 +36,15 @@ public final class Dto {
             int change,
             @NotBlank(message = "Please give a reason") @Size(max = 255) String reason) {}
 
+    public record PriceListRow(@NotBlank @Size(max = 60) String partNumber,
+                               @Size(max = 200) String name, @Size(max = 1000) String description,
+                               @NotNull @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal unitPrice,
+                               @Min(0) Integer quantity, @Min(0) Integer reorderLevel) {}
+
+    public record PriceListRequest(@NotEmpty @Size(max = 2000) List<@NotNull @Valid PriceListRow> rows) {}
+
+    public record PriceListResult(int added, int updated) {}
+
     public record StockMovementResponse(Long id, int change, int balanceAfter, String reason, String createdBy, Instant createdAt) {
         public static StockMovementResponse of(StockMovement m) {
             return new StockMovementResponse(m.getId(), m.getChange(), m.getBalanceAfter(), m.getReason(),
@@ -63,9 +72,29 @@ public final class Dto {
             boolean vatEnabled,
             @Size(max = 1000) String notes,
             DocumentStatus status,
-            @NotEmpty(message = "Add at least one item") List<@Valid LineRequest> lines) {}
+            @NotEmpty(message = "Add at least one item") List<@Valid LineRequest> lines,
+            @Valid Vehicle vehicle, Boolean vatInclusive) {
+        public DocumentRequest(DocumentType type, LocalDate date, LocalDate dueDate, String customerName,
+                               String customerPhone, String customerEmail, String customerAddress, BigDecimal discount,
+                               boolean vatEnabled, String notes, DocumentStatus status, List<LineRequest> lines) {
+            this(type, date, dueDate, customerName, customerPhone, customerEmail, customerAddress, discount,
+                    vatEnabled, notes, status, lines, null, false);
+        }
+    }
 
     public record StatusRequest(@NotNull DocumentStatus status) {}
+
+    public record PaymentRequest(@NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal amount,
+                                 @NotNull @PastOrPresent LocalDate receivedOn, @Size(max = 120) String reference,
+                                 @NotBlank @Size(max = 36) String requestId) {}
+
+    public record PaymentResponse(Long id, BigDecimal amount, LocalDate receivedOn, String reference,
+                                  String recordedBy, Instant voidedAt, String voidedBy) {
+        public static PaymentResponse of(InvoicePayment payment) {
+            return new PaymentResponse(payment.getId(), payment.getAmount(), payment.getReceivedOn(),
+                    payment.getReference(), payment.getRecordedBy(), payment.getVoidedAt(), payment.getVoidedBy());
+        }
+    }
 
     public record LineResponse(Long id, Long partId, String partNumber, String description,
                                int quantity, BigDecimal unitPrice, BigDecimal amount) {
@@ -79,19 +108,24 @@ public final class Dto {
     public record DocumentResponse(Long id, DocumentType type, int number, String displayNumber,
                                    LocalDate date, LocalDate dueDate,
                                    String customerName, String customerPhone, String customerEmail, String customerAddress,
-                                   BigDecimal discount, boolean vatEnabled, BigDecimal vatRate,
+                                   Vehicle vehicle, BigDecimal discount, boolean vatEnabled, boolean vatInclusive, BigDecimal vatRate,
                                    BigDecimal subtotal, BigDecimal vatAmount, BigDecimal total,
-                                   String notes, DocumentStatus status, String fromQuote, String convertedInvoice,
+                                   String notes, String status, String fromQuote, String convertedInvoice,
+                                   BigDecimal amountPaid, BigDecimal balanceDue, List<PaymentResponse> payments,
                                    List<LineResponse> lines, String createdBy, Instant createdAt) {
         public static DocumentResponse of(SalesDocument d, String convertedInvoice) {
+            BigDecimal paid = d.amountPaid();
+            String status = d.getStatus() == DocumentStatus.UNPAID && paid.signum() > 0 ? "PART_PAID" : d.getStatus().name();
             return new DocumentResponse(d.getId(), d.getType(), d.getNumber(), d.getDisplayNumber(),
                     d.getDate(), d.getDueDate(),
                     d.getCustomerName(), d.getCustomerPhone(), d.getCustomerEmail(), d.getCustomerAddress(),
-                    d.getDiscount(), d.isVatEnabled(), d.getVatRate(),
+                    d.getVehicle(), d.getDiscount(), d.isVatEnabled(), d.isVatInclusive(), d.getVatRate(),
                     d.getSubtotal(), d.getVatAmount(), d.getTotal(),
-                    d.getNotes(), d.getStatus(),
+                    d.getNotes(), status,
                     d.getFromQuoteNumber() == null ? null : String.format("Q%03d", d.getFromQuoteNumber()),
                     convertedInvoice,
+                    paid, d.balanceDue(), d.getType() == DocumentType.INVOICE
+                            ? d.getPayments().stream().map(PaymentResponse::of).toList() : List.of(),
                     d.getLines().stream().map(LineResponse::of).toList(), d.getCreatedBy(), d.getCreatedAt());
         }
     }
@@ -99,6 +133,6 @@ public final class Dto {
     // ---------- dashboard ----------
 
     public record Dashboard(long invoiceCount, BigDecimal totalInvoiced, BigDecimal totalPaid,
-                            BigDecimal outstanding, long openQuotes,
+                            BigDecimal outstanding, BigDecimal monthVat, long openQuotes,
                             long partsInStock, long partsLowStock, long partsOutOfStock) {}
 }

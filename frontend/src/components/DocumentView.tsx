@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { longDate, money } from '../format'
-import type { DocStatus, DocType, Settings } from '../types'
+import type { DocStatus, DocType, Settings, Vehicle } from '../types'
 
 export interface DocViewModel {
   type: DocType
@@ -11,10 +11,12 @@ export interface DocViewModel {
   customerPhone: string | null
   customerEmail: string | null
   customerAddress: string | null
+  vehicle: Vehicle | null
   lines: { description: string; quantity: number; unitPrice: number; amount: number }[]
   subtotal: number
   discount: number
   vatEnabled: boolean
+  vatInclusive: boolean
   vatRate: number
   vatAmount: number
   total: number
@@ -29,7 +31,9 @@ export function DocumentView({ doc, settings }: { doc: DocViewModel; settings: S
   const no = doc.displayNumber
   const showUnit = doc.lines.some(l => l.quantity !== 1)
   const contact = [s.phone, s.email, s.address].filter(Boolean).join('  •  ')
-  const extra = [doc.customerAddress, doc.customerPhone, doc.customerEmail].filter(Boolean).join('\n')
+  const vehicle = doc.vehicle && [[doc.vehicle.make, doc.vehicle.model, doc.vehicle.year].filter(Boolean).join(' '),
+    doc.vehicle.registration, doc.vehicle.engineOrVin].filter(Boolean).join(' · ')
+  const extra = [doc.customerAddress, doc.customerPhone, doc.customerEmail, vehicle && `Vehicle: ${vehicle}`].filter(Boolean).join('\n')
   const customer = doc.customerName || '—'
   const nameWords = s.name.trim().split(' ')
   const footRight = [
@@ -94,11 +98,11 @@ export function DocumentView({ doc, settings }: { doc: DocViewModel; settings: S
 
         <div className="totals">
           {(doc.discount > 0 || doc.vatEnabled) && (
-            <div className="line"><span>Subtotal</span><span>{money(doc.subtotal)}</span></div>
+            <div className="line"><span>{doc.vatInclusive ? 'Subtotal incl. VAT' : 'Subtotal'}</span><span>{money(doc.subtotal)}</span></div>
           )}
           {doc.discount > 0 && <div className="line"><span>Discount</span><span>-{money(doc.discount)}</span></div>}
           {doc.vatEnabled && (
-            <div className="line"><span>VAT ({doc.vatRate}%)</span><span>{money(doc.vatAmount)}</span></div>
+            <div className="line"><span>{doc.vatInclusive ? 'Included VAT' : 'VAT'} ({doc.vatRate}%)</span><span>{money(doc.vatAmount)}</span></div>
           )}
           <div className="grand"><span>TOTAL:</span><span>{money(doc.total)}</span></div>
         </div>

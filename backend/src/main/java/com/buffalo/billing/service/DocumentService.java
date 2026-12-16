@@ -7,6 +7,7 @@ import com.buffalo.billing.repo.SalesDocumentRepository;
 import com.buffalo.billing.security.CurrentUser;
 import com.buffalo.billing.web.Dto.DocumentRequest;
 import com.buffalo.billing.web.Dto.LineRequest;
+import com.buffalo.billing.web.Dto.PaymentRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -97,7 +98,7 @@ public class DocumentService {
 
     @Transactional
     public SalesDocument update(Long id, DocumentRequest req) {
-        SalesDocument d = find(id);
+        SalesDocument d = lockDocument(id);
         if (req.type() != d.getType()) {
             throw new BusinessException("An invoice cannot be changed into a quotation (or the other way round)");
         }
@@ -106,22 +107,81 @@ public class DocumentService {
         }
         Map<Long, Integer> before = stockHeld(d);
         fill(d, req, settingsService.get(), usage(d));
+        if (!d.getPayments().isEmpty()) {
+            if (d.recordedPayments().compareTo(d.getTotal()) > 0) {
+                throw new BusinessException("The invoice total cannot be lower than the payments already recorded");
+            }
+            updatePaymentStatus(d);
+        }
         syncStock(d, before, "Invoice " + d.getDisplayNumber() + " changed");
         return d;
     }
 
     @Transactional
     public SalesDocument changeStatus(Long id, DocumentStatus status) {
-        SalesDocument d = find(id);
+        SalesDocument d = lockDocument(id);
         checkStatus(d.getType(), status);
         if (status == d.getStatus()) return d;
+        if ((status == DocumentStatus.CANCELLED || status == DocumentStatus.UNPAID)
+                && d.recordedPayments().signum() > 0) {
+            throw new BusinessException("Reverse the recorded payments before changing this status");
+        }
         Map<Long, Integer> before = stockHeld(d);
         DocumentStatus old = d.getStatus();
+        if (status == DocumentStatus.PAID) {
+            BigDecimal remaining = d.getTotal().subtract(d.recordedPayments());
+            if (remaining.signum() > 0) {
+                d.getPayments().add(new InvoicePayment(d, remaining, LocalDate.now(), null, null));
+            }
+        }
         d.setStatus(status);
         String reason = status == DocumentStatus.CANCELLED
                 ? "Invoice " + d.getDisplayNumber() + " cancelled"
                 : "Invoice " + d.getDisplayNumber() + " re-activated (was " + old.name().toLowerCase() + ")";
         syncStock(d, before, reason);
+        return status == DocumentStatus.PAID ? documents.saveAndFlush(d) : d;
+    }
+
+    @Transactional
+    public SalesDocument recordPayment(Long id, PaymentRequest req) {
+        SalesDocument invoice = activeInvoiceForUpdate(id);
+        for (InvoicePayment current : invoice.getPayments()) {
+            if (req.requestId().equals(current.getRequestId())) {
+                if (current.getAmount().compareTo(req.amount()) != 0
+                        || !current.getReceivedOn().equals(req.receivedOn())
+                        || !Objects.equals(current.getReference(), trim(req.reference()))) {
+                    throw new BusinessException("This payment request has already been used");
+                }
+                return invoice;
+            }
+        }
+        if (req.amount().signum() <= 0 || req.amount().compareTo(invoice.balanceDue()) > 0) {
+            throw new BusinessException("Enter a positive amount up to the outstanding balance");
+        }
+        invoice.getPayments().add(new InvoicePayment(invoice, req.amount(), req.receivedOn(),
+                trim(req.reference()), req.requestId()));
+        updatePaymentStatus(invoice);
+        return documents.saveAndFlush(invoice);
+    }
+
+    @Transactional
+    public SalesDocument voidPayment(Long id, Long paymentId) {
+        SalesDocument invoice = activeInvoiceForUpdate(id);
+        InvoicePayment payment = invoice.getPayments().stream().filter(p -> p.getId().equals(paymentId))
+                .findFirst().orElseThrow(() -> new NotFoundException("Payment not found"));
+        if (payment.getVoidedAt() == null) payment.voidPayment();
+        updatePaymentStatus(invoice);
+        return invoice;
+    }
+
+    private static void updatePaymentStatus(SalesDocument invoice) {
+        invoice.setStatus(invoice.recordedPayments().compareTo(invoice.getTotal()) == 0
+                ? DocumentStatus.PAID : DocumentStatus.UNPAID);
+    }
+
+    private SalesDocument activeInvoiceForUpdate(Long id) {
+        SalesDocument d = lockDocument(id);
+        if (!d.holdsStock()) throw new BusinessException("Payments can only be recorded on active invoices");
         return d;
     }
 
@@ -129,8 +189,7 @@ public class DocumentService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public SalesDocument convertToInvoice(Long quoteId) {
         // Serialize conversions of this quote and see any invoice committed by the previous caller.
-        SalesDocument q = documents.findByIdForUpdate(quoteId)
-                .orElseThrow(() -> new NotFoundException("Document not found"));
+        SalesDocument q = lockDocument(quoteId);
         if (q.getType() != DocumentType.QUOTE) throw new BusinessException("Only quotations can be converted");
         if (findInvoiceFromQuote(q).isPresent()) {
             throw new BusinessException("Quotation " + q.getDisplayNumber() + " was already converted to an invoice");
@@ -141,7 +200,7 @@ public class DocumentService {
                 .toList();
         DocumentRequest req = new DocumentRequest(DocumentType.INVOICE, LocalDate.now(), null,
                 q.getCustomerName(), q.getCustomerPhone(), q.getCustomerEmail(), q.getCustomerAddress(),
-                q.getDiscount(), q.isVatEnabled(), q.getNotes(), null, lines);
+                q.getDiscount(), q.isVatEnabled(), q.getNotes(), null, lines, q.getVehicle(), q.isVatInclusive());
         SalesDocument inv = create(req, q);
         q.setStatus(DocumentStatus.ACCEPTED);
         return inv;
@@ -149,7 +208,8 @@ public class DocumentService {
 
     @Transactional
     public void delete(Long id) {
-        SalesDocument d = find(id);
+        SalesDocument d = lockDocument(id);
+        if (!d.getPayments().isEmpty()) throw new BusinessException("Invoices with payment history cannot be deleted");
         Map<Long, Integer> before = stockHeld(d);
         d.setStatus(d.getType() == DocumentType.INVOICE ? DocumentStatus.CANCELLED : d.getStatus());
         syncStock(d, before, "Invoice " + d.getDisplayNumber() + " deleted");
@@ -160,6 +220,10 @@ public class DocumentService {
 
     private SalesDocument find(Long id) {
         return documents.findById(id).orElseThrow(() -> new NotFoundException("Document not found"));
+    }
+
+    private SalesDocument lockDocument(Long id) {
+        return documents.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Document not found"));
     }
 
     private static void checkStatus(DocumentType type, DocumentStatus status) {
@@ -184,7 +248,9 @@ public class DocumentService {
         d.setCustomerPhone(trim(req.customerPhone()));
         d.setCustomerEmail(trim(req.customerEmail()));
         d.setCustomerAddress(trim(req.customerAddress()));
+        d.setVehicle(req.vehicle());
         d.setVatEnabled(req.vatEnabled());
+        d.setVatInclusive(req.vatEnabled() && Boolean.TRUE.equals(req.vatInclusive()));
         d.setNotes(trim(req.notes()));
 
         d.getLines().clear();
@@ -223,12 +289,13 @@ public class DocumentService {
         if (disc.compareTo(sub) > 0) disc = sub;
         BigDecimal taxable = sub.subtract(disc);
         BigDecimal vat = d.isVatEnabled()
-                ? taxable.multiply(d.getVatRate()).divide(HUNDRED, 2, RoundingMode.HALF_UP)
+                ? taxable.multiply(d.getVatRate())
+                        .divide(d.isVatInclusive() ? HUNDRED.add(d.getVatRate()) : HUNDRED, 2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
         d.setSubtotal(sub);
         d.setDiscount(disc);
         d.setVatAmount(vat);
-        d.setTotal(taxable.add(vat));
+        d.setTotal(d.isVatInclusive() ? taxable : taxable.add(vat));
     }
 
     /** Quotations may only include parts we actually have, in the quantity quoted. */

@@ -35,7 +35,7 @@ export function StockBadge({ status, quantity }: { status: StockStatus; quantity
 
 export function StatusBadge({ status }: { status: string }) {
   const cls = ['PAID', 'ACCEPTED'].includes(status) ? 'ok'
-    : ['UNPAID', 'SENT'].includes(status) ? 'warn'
+    : ['UNPAID', 'PART_PAID', 'SENT'].includes(status) ? 'warn'
     : ['OVERDUE', 'DECLINED'].includes(status) ? 'bad' : ''
   return <span className={`badge ${cls}`}>{statusLabel(status)}</span>
 }

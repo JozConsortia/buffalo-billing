@@ -22,4 +22,7 @@ public interface PartRepository extends JpaRepository<Part, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Part p where p.id = :id")
     Optional<Part> findByIdForUpdate(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Part> findByPartNumberIgnoreCase(String partNumber);
 }

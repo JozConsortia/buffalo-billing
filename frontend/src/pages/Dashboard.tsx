@@ -50,10 +50,9 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
     const sum = (a: SalesDoc[]) => a.reduce((t, d) => t + d.total, 0)
     const invoices = all.filter(d => d.type === 'INVOICE' && d.status !== 'CANCELLED')
     const quotes = all.filter(d => d.type === 'QUOTE')
-    const unpaid = invoices.filter(d => d.status === 'UNPAID')
+    const unpaid = invoices.filter(d => d.balanceDue > 0)
     const overdue = unpaid.filter(d => displayStatus(d) === 'OVERDUE')
     const monthInv = invoices.filter(d => d.date.startsWith(month))
-    const monthPaid = monthInv.filter(d => d.status === 'PAID')
     const monthQuotes = quotes.filter(d => d.date.startsWith(month))
     const openQuotes = quotes.filter(d => d.status === 'SENT')
     const decided = quotes.filter(d => d.status === 'ACCEPTED' || d.status === 'DECLINED')
@@ -75,10 +74,11 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
     })
 
     return {
-      outstanding: sum(unpaid), unpaidCount: unpaid.length,
-      overdue: sum(overdue), overdueCount: overdue.length,
+      outstanding: unpaid.reduce((total, d) => total + d.balanceDue, 0), unpaidCount: unpaid.length,
+      overdue: overdue.reduce((total, d) => total + d.balanceDue, 0), overdueCount: overdue.length,
       monthTotal: sum(monthInv), monthCount: monthInv.length,
-      monthPaid: sum(monthPaid), monthPaidCount: monthPaid.length,
+      monthPaid: monthInv.reduce((total, d) => total + d.amountPaid, 0),
+      monthVat: monthInv.reduce((total, d) => total + d.vatAmount, 0),
       monthQuoteCount: monthQuotes.length,
       openQuotes: sum(openQuotes), openQuoteCount: openQuotes.length,
       winRate: decided.length ? Math.round(accepted.length / decided.length * 100) : null,
@@ -98,13 +98,14 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
   const paidPct = s.monthTotal ? Math.round(s.monthPaid / s.monthTotal * 100) : 0
 
   const axisMax = niceMax(Math.max(...s.months.map(m => m.total)))
+  const date = todayISO()
 
   return (
     <section className="page-section dash">
       {/* ---------- welcome banner ---------- */}
       <div className="hero">
         <div className="hero-text">
-          <span className="hero-date"><Icon name="clock" size={14} /> {longDate(todayISO())}</span>
+          <time className="hero-date" dateTime={date}>{longDate(date)}</time>
           <h1>{greeting()}, {me.fullName.split(' ')[0]}</h1>
           <p>Here's how Buffalo Automotive Emporium is doing today.</p>
         </div>
@@ -126,7 +127,7 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
       {/* ---------- money at a glance ---------- */}
       <div className="stats">
         <Stat tone="warn" icon="wallet" label="Outstanding" value={money(s.outstanding)}
-              sub={`${plural(s.unpaidCount, 'unpaid invoice')}`} onClick={() => onGo('documents')} />
+              sub={plural(s.unpaidCount, 'open invoice')} onClick={() => onGo('documents')} />
         <Stat tone="bad" icon="clock" label="Overdue" value={money(s.overdue)}
               sub={s.overdueCount ? `${s.overdueCount} past the due date` : 'Nothing overdue'} onClick={() => onGo('documents')} />
         <Stat tone="ok" icon="trending" label={`Invoiced in ${monthName}`} value={money(s.monthTotal)}
@@ -171,8 +172,10 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
 
         <div className="card month-card">
           <div className="card-head"><h2><Icon name="wallet" /> {monthName} so far</h2></div>
-          <div className="month-total">{money(s.monthTotal)}</div>
-          <div className="muted small">invoiced this month</div>
+          <div className="month-totals">
+            <div><div className="month-total">{money(s.monthTotal)}</div><div className="muted small">invoiced this month</div></div>
+            <div className="r"><div className="month-total">{money(s.monthVat)}</div><div className="muted small">VAT this month</div></div>
+          </div>
 
           <div className="paid-bar" aria-label={`${paidPct}% paid`}>
             {s.monthTotal > 0 && <>
@@ -215,7 +218,7 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
                     <Icon name={d.type === 'INVOICE' ? 'invoice' : 'quote'} />
                   </span>
                   <div className="grow">
-                    <b>{d.customerName}</b>
+                    <b title={d.customerName}>{d.customerName}</b>
                     <span className="muted small">{d.type === 'INVOICE' ? 'Invoice' : 'Quotation'} {d.displayNumber} · {longDate(d.date)}</span>
                   </div>
                   <div className="r">
@@ -260,7 +263,7 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
                     {attention.map(p => (
                       <li key={p.id}>
                         <div className="grow">
-                          <b>{p.name}</b>
+                          <b title={p.name}>{p.name}</b>
                           <span className="muted small">{p.partNumber} · warn at {p.reorderLevel}</span>
                         </div>
                         <span className="qty-pill">{p.quantity}</span>

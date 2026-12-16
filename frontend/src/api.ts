@@ -1,5 +1,5 @@
 import type {
-  AppUser, Dashboard, DocInput, DocStatus, Part, PartInput, Role, SalesDoc, Settings, StockMovement,
+  AppUser, Dashboard, DocInput, DocStatus, Part, PartInput, PaymentInput, PriceListRow, Role, SalesDoc, Settings, StockMovement,
 } from './types'
 
 /** Fired when the server says we are no longer logged in; App shows the login screen. */
@@ -79,6 +79,8 @@ export const api = {
   // ---- parts ----
   parts: () => request<Part[]>('GET', '/api/parts'),
   createPart: (p: PartInput) => request<Part>('POST', '/api/parts', p),
+  importPrices: (rows: PriceListRow[]) =>
+    request<{ added: number; updated: number }>('POST', '/api/parts/price-list', { rows }),
   updatePart: (id: number, p: PartInput) => request<Part>('PUT', `/api/parts/${id}`, p),
   adjustStock: (id: number, change: number, reason: string) =>
     request<Part>('POST', `/api/parts/${id}/stock`, { change, reason }),
@@ -91,6 +93,8 @@ export const api = {
   updateDoc: (id: number, d: DocInput) => request<SalesDoc>('PUT', `/api/documents/${id}`, d),
   setStatus: (id: number, status: DocStatus) => request<SalesDoc>('PATCH', `/api/documents/${id}/status`, { status }),
   convert: (id: number) => request<SalesDoc>('POST', `/api/documents/${id}/convert`),
+  recordPayment: (id: number, p: PaymentInput) => request<SalesDoc>('POST', `/api/documents/${id}/payments`, p),
+  voidPayment: (id: number, paymentId: number) => request<SalesDoc>('DELETE', `/api/documents/${id}/payments/${paymentId}`),
   deleteDoc: (id: number) => request<void>('DELETE', `/api/documents/${id}`),
 
   dashboard: () => request<Dashboard>('GET', '/api/dashboard'),

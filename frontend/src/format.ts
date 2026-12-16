@@ -41,10 +41,11 @@ export const STOCK_LABEL: Record<StockStatus, string> = {
   OUT_OF_STOCK: 'Out of stock',
 }
 
-/** Status shown to the user: unpaid invoices past their due date show as overdue. */
+/** Outstanding invoices past their due date show as overdue. */
 export function displayStatus(d: Pick<SalesDoc, 'type' | 'status' | 'dueDate'>): DocStatus | 'OVERDUE' {
-  if (d.type === 'INVOICE' && d.status === 'UNPAID' && d.dueDate && d.dueDate < todayISO()) return 'OVERDUE'
+  if (d.type === 'INVOICE' && (d.status === 'UNPAID' || d.status === 'PART_PAID')
+      && d.dueDate && d.dueDate < todayISO()) return 'OVERDUE'
   return d.status
 }
 
-export const statusLabel = (s: string) => s.charAt(0) + s.slice(1).toLowerCase()
+export const statusLabel = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replaceAll('_', ' ')

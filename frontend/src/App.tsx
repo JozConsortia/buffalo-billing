@@ -55,6 +55,10 @@ export default function App() {
     const onLoggedOut = (e: Event) => {
       setLoginNotice((e as CustomEvent<string>).detail || 'Please log in again')
       setMe(null)
+      setSettings(null)
+      setParts([])
+      setTab('dashboard')
+      setEditor({ doc: null, type: 'QUOTE', print: false, key: Date.now() })
     }
     window.addEventListener(LOGGED_OUT_EVENT, onLoggedOut)
     return () => window.removeEventListener(LOGGED_OUT_EVENT, onLoggedOut)
@@ -184,7 +188,9 @@ export default function App() {
         {tab === 'inventory' && <Inventory parts={parts} refresh={refreshParts} toast={toast} isAdmin={isAdmin} />}
         {tab === 'editor' && (
           <Editor key={editor.key} initial={editor.doc} newType={editor.type} printOnMount={editor.print}
-                  parts={parts} settings={settings} onSaved={onSaved} toast={toast} />
+                  parts={parts} settings={settings} draftOwner={`${me.id}:${me.username}`} isAdmin={isAdmin}
+                  onDiscard={() => setEditor(current => ({ ...current, print: false, key: Date.now() }))}
+                  onSaved={onSaved} toast={toast} />
         )}
         {tab === 'documents' && (
           <Documents onOpen={openDoc} onNew={newDoc} onStockChanged={refreshParts} toast={toast} isAdmin={isAdmin} />

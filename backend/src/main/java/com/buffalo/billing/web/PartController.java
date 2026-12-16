@@ -37,6 +37,11 @@ public class PartController {
         return PartResponse.of(service.create(req));
     }
 
+    @PostMapping("/price-list")
+    public PriceListResult importPrices(@Valid @RequestBody PriceListRequest req) {
+        return service.importPrices(req.rows());
+    }
+
     @PutMapping("/{id}")
     public PartResponse update(@PathVariable Long id, @Valid @RequestBody PartRequest req) {
         return PartResponse.of(service.update(id, req));

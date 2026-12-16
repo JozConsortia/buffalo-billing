@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { api } from '../api'
 import { Icon } from '../components/Icon'
+import { PriceListImport } from '../components/PriceListImport'
 import { Modal, StockBadge } from '../components/ui'
 import { dateTime, money } from '../format'
 import type { Part, PartInput, StockMovement, StockStatus } from '../types'
@@ -18,6 +19,7 @@ export function Inventory({ parts, refresh, toast, isAdmin }: Props) {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<StockStatus | ''>('')
   const [editing, setEditing] = useState<Part | 'new' | null>(null)
+  const [importing, setImporting] = useState(false)
   const [adjusting, setAdjusting] = useState<Part | null>(null)
   const [history, setHistory] = useState<{ part: Part; rows: StockMovement[] } | null>(null)
 
@@ -54,7 +56,10 @@ export function Inventory({ parts, refresh, toast, isAdmin }: Props) {
           <h1>Parts &amp; Stock</h1>
           <p className="muted">What you have on the shelf. Invoices take stock off automatically.</p>
         </div>
-        <button className="btn primary" onClick={() => setEditing('new')}><Icon name="plus" /> Add part</button>
+        <div className="row gap">
+          <button className="btn" onClick={() => setImporting(true)}>Import price list</button>
+          <button className="btn primary" onClick={() => setEditing('new')}><Icon name="plus" /> Add part</button>
+        </div>
       </div>
 
       <div className="kpis">
@@ -131,6 +136,8 @@ export function Inventory({ parts, refresh, toast, isAdmin }: Props) {
         </div>
       </div>
 
+      {importing && <PriceListImport onClose={() => setImporting(false)}
+        onImported={async message => { setImporting(false); await refresh(); toast(message) }} />}
       {editing && (
         <PartForm part={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
                   onSaved={async msg => { setEditing(null); await refresh(); toast(msg) }} toast={toast} />
