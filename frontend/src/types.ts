@@ -78,6 +78,7 @@ export interface SalesDoc {
   notes: string | null
   status: DocStatus
   fromQuote: string | null
+  convertedInvoice: string | null
   lines: Line[]
   createdBy: string | null
   createdAt: string

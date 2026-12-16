@@ -121,6 +121,7 @@ export function Documents({ onOpen, onNew, onStockChanged, toast, isAdmin }: Pro
                         <div>
                           <b>{inv ? 'Invoice' : 'Quotation'} {d.displayNumber}</b>
                           {d.fromQuote && <span className="muted small">from {d.fromQuote}</span>}
+                          {d.convertedInvoice && <span className="muted small">Invoiced as {d.convertedInvoice}</span>}
                         </div>
                       </div>
                     </td>
@@ -136,7 +137,7 @@ export function Documents({ onOpen, onNew, onStockChanged, toast, isAdmin }: Pro
                           <Icon name="check" size={15} /> Paid
                         </button>
                       )}
-                      {!inv && d.status !== 'ACCEPTED' && (
+                      {!inv && !d.convertedInvoice && (
                         <button className="btn small primary" title="Turn into an invoice (takes parts from stock)" onClick={() =>
                           run(() => api.convert(d.id), `Invoice created from ${d.displayNumber} – parts taken from stock`, true)}>
                           <Icon name="convert" size={15} /> Invoice

@@ -8,6 +8,7 @@ import com.buffalo.billing.security.CurrentUser;
 import com.buffalo.billing.web.Dto.DocumentRequest;
 import com.buffalo.billing.web.Dto.LineRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -60,15 +61,27 @@ public class DocumentService {
         return d;
     }
 
+    @Transactional(readOnly = true)
+    public Optional<SalesDocument> findInvoiceFromQuote(SalesDocument quote) {
+        // Settings can reuse a deleted quote's number. Its invoices have IDs older than the replacement quote.
+        return documents.findFirstByTypeAndFromQuoteNumberAndIdGreaterThanOrderByIdDesc(
+                DocumentType.INVOICE, quote.getNumber(), quote.getId());
+    }
+
     @Transactional
     public SalesDocument create(DocumentRequest req) {
+        return create(req, null);
+    }
+
+    private SalesDocument create(DocumentRequest req, SalesDocument sourceQuote) {
         settingsService.ensureExists();
         CompanySettings s = settingsRepo.findForUpdate().orElseThrow();
 
         SalesDocument d = new SalesDocument();
         d.setType(req.type());
         d.setCreatedBy(CurrentUser.username());
-        d.setVatRate(s.getVatRate());
+        d.setVatRate(sourceQuote == null ? s.getVatRate() : sourceQuote.getVatRate());
+        if (sourceQuote != null) d.setFromQuoteNumber(sourceQuote.getNumber());
         d.setStatus(DocumentStatus.initialFor(req.type()));
         if (req.type() == DocumentType.INVOICE) {
             d.setNumber(s.getNextInvoiceNo());
@@ -113,11 +126,13 @@ public class DocumentService {
     }
 
     /** Turns a quotation into an invoice. Stock is checked and taken at this moment. */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public SalesDocument convertToInvoice(Long quoteId) {
-        SalesDocument q = find(quoteId);
+        // Serialize conversions of this quote and see any invoice committed by the previous caller.
+        SalesDocument q = documents.findByIdForUpdate(quoteId)
+                .orElseThrow(() -> new NotFoundException("Document not found"));
         if (q.getType() != DocumentType.QUOTE) throw new BusinessException("Only quotations can be converted");
-        if (q.getStatus() == DocumentStatus.ACCEPTED) {
+        if (findInvoiceFromQuote(q).isPresent()) {
             throw new BusinessException("Quotation " + q.getDisplayNumber() + " was already converted to an invoice");
         }
         List<LineRequest> lines = q.getLines().stream()
@@ -127,8 +142,7 @@ public class DocumentService {
         DocumentRequest req = new DocumentRequest(DocumentType.INVOICE, LocalDate.now(), null,
                 q.getCustomerName(), q.getCustomerPhone(), q.getCustomerEmail(), q.getCustomerAddress(),
                 q.getDiscount(), q.isVatEnabled(), q.getNotes(), null, lines);
-        SalesDocument inv = create(req);
-        inv.setFromQuoteNumber(q.getNumber());
+        SalesDocument inv = create(req, q);
         q.setStatus(DocumentStatus.ACCEPTED);
         return inv;
     }

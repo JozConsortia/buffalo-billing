@@ -81,9 +81,9 @@ public final class Dto {
                                    String customerName, String customerPhone, String customerEmail, String customerAddress,
                                    BigDecimal discount, boolean vatEnabled, BigDecimal vatRate,
                                    BigDecimal subtotal, BigDecimal vatAmount, BigDecimal total,
-                                   String notes, DocumentStatus status, String fromQuote,
+                                   String notes, DocumentStatus status, String fromQuote, String convertedInvoice,
                                    List<LineResponse> lines, String createdBy, Instant createdAt) {
-        public static DocumentResponse of(SalesDocument d) {
+        public static DocumentResponse of(SalesDocument d, String convertedInvoice) {
             return new DocumentResponse(d.getId(), d.getType(), d.getNumber(), d.getDisplayNumber(),
                     d.getDate(), d.getDueDate(),
                     d.getCustomerName(), d.getCustomerPhone(), d.getCustomerEmail(), d.getCustomerAddress(),
@@ -91,6 +91,7 @@ public final class Dto {
                     d.getSubtotal(), d.getVatAmount(), d.getTotal(),
                     d.getNotes(), d.getStatus(),
                     d.getFromQuoteNumber() == null ? null : String.format("Q%03d", d.getFromQuoteNumber()),
+                    convertedInvoice,
                     d.getLines().stream().map(LineResponse::of).toList(), d.getCreatedBy(), d.getCreatedAt());
         }
     }

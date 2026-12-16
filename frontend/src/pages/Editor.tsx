@@ -215,6 +215,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
               <span className={'type-pill ' + (isInv ? 'inv' : 'quo')}>{isInv ? 'Invoice' : 'Quotation'}</span>
               {initial && <StatusBadge status={initial.status} />}
               {initial?.fromQuote && <span className="muted small">from quote {initial.fromQuote}</span>}
+              {initial?.convertedInvoice && <span className="muted small">Invoiced as {initial.convertedInvoice}</span>}
             </div>
             <h1>{title}</h1>
           </div>
@@ -357,7 +358,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, onSave
             </button>
           )}
           {cancelled && <button className="btn" disabled={busy} onClick={() => window.print()}><Icon name="printer" /> Print</button>}
-          {initial && !isInv && initial.status !== 'ACCEPTED' && (
+          {initial && !isInv && !initial.convertedInvoice && (
             <button className="btn accent" disabled={busy}
                     onClick={() => action(() => api.convert(initial.id), 'Invoice {no} created – parts taken from stock')}>
               <Icon name="convert" /> Convert to invoice

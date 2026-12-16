@@ -4,6 +4,7 @@ import com.buffalo.billing.model.*;
 import com.buffalo.billing.service.BusinessException;
 import com.buffalo.billing.service.DocumentService;
 import com.buffalo.billing.service.PartService;
+import com.buffalo.billing.service.SettingsService;
 import com.buffalo.billing.web.Dto.DocumentRequest;
 import com.buffalo.billing.web.Dto.LineRequest;
 import com.buffalo.billing.web.Dto.PartRequest;
@@ -25,6 +26,7 @@ class StockRulesTest {
 
     @Autowired PartService parts;
     @Autowired DocumentService docs;
+    @Autowired SettingsService settings;
 
     private Part part(String no, int qty) {
         return parts.create(new PartRequest(no, "Part " + no, null, new BigDecimal("100.00"), qty, 2));
@@ -107,10 +109,12 @@ class StockRulesTest {
     }
 
     @Test
-    void convertingQuoteCreatesInvoiceAndTakesStock() {
+    void acceptedQuoteCanBeInvoicedOnlyOnceEvenIfReopened() {
         Part p = part("A", 5);
         SalesDocument q = docs.create(req(DocumentType.QUOTE, line(p, 2),
                 new LineRequest(null, "Labour", 1, new BigDecimal("450"))));
+        docs.changeStatus(q.getId(), DocumentStatus.ACCEPTED);
+        assertThat(docs.findInvoiceFromQuote(q)).isEmpty();
         SalesDocument inv = docs.convertToInvoice(q.getId());
 
         assertThat(inv.getType()).isEqualTo(DocumentType.INVOICE);
@@ -119,7 +123,35 @@ class StockRulesTest {
         assertThat(q.getStatus()).isEqualTo(DocumentStatus.ACCEPTED);
         assertThat(qty(p)).isEqualTo(3);
 
-        assertThatThrownBy(() -> docs.convertToInvoice(q.getId())).hasMessageContaining("already converted");
+        docs.changeStatus(q.getId(), DocumentStatus.SENT);
+        assertThatThrownBy(() -> docs.convertToInvoice(q.getId()))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("already converted");
+        assertThat(docs.findInvoiceFromQuote(q)).contains(inv);
+        assertThat(docs.list()).filteredOn(d -> d.getType() == DocumentType.INVOICE).containsExactly(inv);
+        assertThat(qty(p)).isEqualTo(3);
+    }
+
+    @Test
+    void conversionKeepsQuoteVatAndTotalsAfterSettingsChange() {
+        Part p = part("A", 7);
+        List<LineRequest> lines = List.of(new LineRequest(p.getId(), null, 2, new BigDecimal("99.95")));
+        SalesDocument q = docs.create(new DocumentRequest(DocumentType.QUOTE, LocalDate.now(), null,
+                "X", null, null, null, new BigDecimal("20.00"), true, null, null, lines));
+        CompanySettings current = settings.get();
+        current.setVatRate(new BigDecimal("20.00"));
+        settings.update(current);
+
+        SalesDocument inv = docs.convertToInvoice(q.getId());
+        assertThat(inv.getVatRate()).isEqualByComparingTo("15.00");
+        assertThat(inv.getSubtotal()).isEqualByComparingTo(q.getSubtotal());
+        assertThat(inv.getDiscount()).isEqualByComparingTo(q.getDiscount());
+        assertThat(inv.getVatAmount()).isEqualByComparingTo(q.getVatAmount());
+        assertThat(inv.getTotal()).isEqualByComparingTo(q.getTotal());
+        assertThat(inv.getLines().getFirst().getUnitPrice()).isEqualByComparingTo("99.95");
+
+        SalesDocument newInvoice = docs.create(new DocumentRequest(DocumentType.INVOICE, LocalDate.now(), null,
+                "X", null, null, null, new BigDecimal("20.00"), true, null, null, lines));
+        assertThat(newInvoice.getVatRate()).isEqualByComparingTo("20.00");
     }
 
     @Test
