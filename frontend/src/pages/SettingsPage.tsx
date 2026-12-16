@@ -12,6 +12,8 @@ interface Props {
 type TextKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings]
 type NumKey = { [K in keyof Settings]: Settings[K] extends number ? K : never }[keyof Settings]
 
+const showLogoSettings = false
+
 export function SettingsPage({ settings, onSaved, toast }: Props) {
   const [s, setS] = useState<Settings>(settings)
   const [busy, setBusy] = useState(false)
@@ -65,11 +67,11 @@ export function SettingsPage({ settings, onSaved, toast }: Props) {
           {text('email', 'Email')}
           {text('address', 'Address')}
         </div>
-        <div className="logo-row">
+        {showLogoSettings && <div className="logo-row">
           <img src={s.logo || '/logo.png'} alt="" />
           <label>Logo<input type="file" accept="image/*" onChange={e => pickLogo(e.target.files?.[0])} /></label>
           {s.logo && <button type="button" className="btn small" onClick={() => setS({ ...s, logo: null })}>Use default logo</button>}
-        </div>
+        </div>}
       </div>
 
       <div className="card">
