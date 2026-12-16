@@ -1,0 +1,17 @@
+# keep the build context small and free of secrets
+**/node_modules
+**/.git
+**/.vscode
+**/.idea
+.github
+backend/.github
+backend/target
+backend/data
+backend/src/main/resources/static
+old-version
+assets
+k8s
+*.bat
+.env
+.env.*
+**/*.log

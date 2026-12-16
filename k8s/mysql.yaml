@@ -1,0 +1,77 @@
+# MySQL 8.4 with a persistent disk. One replica (a single database server).
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: buffalo-billing
+  labels: { app.kubernetes.io/name: mysql, app.kubernetes.io/part-of: buffalo-billing }
+spec:
+  clusterIP: None            # headless – stable DNS name "mysql" for the StatefulSet
+  selector: { app.kubernetes.io/name: mysql }
+  ports:
+    - name: mysql
+      port: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  namespace: buffalo-billing
+  labels: { app.kubernetes.io/name: mysql, app.kubernetes.io/part-of: buffalo-billing }
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: mysql }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: mysql, app.kubernetes.io/part-of: buffalo-billing }
+    spec:
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+          ports:
+            - name: mysql
+              containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              value: buffalo_billing
+            - name: MYSQL_USER
+              value: buffalo
+            - name: MYSQL_PASSWORD
+              valueFrom: { secretKeyRef: { name: buffalo-billing-secrets, key: db-password } }
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: buffalo-billing-secrets, key: mysql-root-password } }
+            - name: TZ
+              value: Africa/Johannesburg
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          startupProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u root -p\"$MYSQL_ROOT_PASSWORD\" --silent"]
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u root -p\"$MYSQL_ROOT_PASSWORD\" --silent"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: 3306 }
+            periodSeconds: 20
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+        # storageClassName: standard   # set if your cluster has no default storage class

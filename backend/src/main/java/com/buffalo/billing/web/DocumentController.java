@@ -1,0 +1,90 @@
+package com.buffalo.billing.web;
+
+import com.buffalo.billing.model.DocumentStatus;
+import com.buffalo.billing.model.DocumentType;
+import com.buffalo.billing.model.SalesDocument;
+import com.buffalo.billing.model.StockStatus;
+import com.buffalo.billing.service.DocumentService;
+import com.buffalo.billing.service.PartService;
+import com.buffalo.billing.web.Dto.*;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.function.Predicate;
+
+@RestController
+@Transactional // responses read lazily-loaded parts, so build them inside the transaction
+@RequestMapping("/api")
+public class DocumentController {
+
+    private final DocumentService service;
+    private final PartService partService;
+
+    public DocumentController(DocumentService service, PartService partService) {
+        this.service = service;
+        this.partService = partService;
+    }
+
+    @GetMapping("/documents")
+    public List<DocumentResponse> list() {
+        return service.list().stream().map(DocumentResponse::of).toList();
+    }
+
+    @GetMapping("/documents/{id}")
+    public DocumentResponse get(@PathVariable Long id) {
+        return DocumentResponse.of(service.get(id));
+    }
+
+    @PostMapping("/documents")
+    @ResponseStatus(HttpStatus.CREATED)
+    public DocumentResponse create(@Valid @RequestBody DocumentRequest req) {
+        return DocumentResponse.of(service.create(req));
+    }
+
+    @PutMapping("/documents/{id}")
+    public DocumentResponse update(@PathVariable Long id, @Valid @RequestBody DocumentRequest req) {
+        return DocumentResponse.of(service.update(id, req));
+    }
+
+    @PatchMapping("/documents/{id}/status")
+    public DocumentResponse status(@PathVariable Long id, @Valid @RequestBody StatusRequest req) {
+        return DocumentResponse.of(service.changeStatus(id, req.status()));
+    }
+
+    @PostMapping("/documents/{id}/convert")
+    public DocumentResponse convert(@PathVariable Long id) {
+        return DocumentResponse.of(service.convertToInvoice(id));
+    }
+
+    @DeleteMapping("/documents/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
+
+    @GetMapping("/dashboard")
+    public Dashboard dashboard() {
+        List<SalesDocument> docs = service.list();
+        List<SalesDocument> invoices = docs.stream()
+                .filter(d -> d.getType() == DocumentType.INVOICE && d.getStatus() != DocumentStatus.CANCELLED)
+                .toList();
+        var parts = partService.list();
+        return new Dashboard(
+                invoices.size(),
+                sum(invoices, d -> true),
+                sum(invoices, d -> d.getStatus() == DocumentStatus.PAID),
+                sum(invoices, d -> d.getStatus() == DocumentStatus.UNPAID),
+                docs.stream().filter(d -> d.getType() == DocumentType.QUOTE && d.getStatus() == DocumentStatus.SENT).count(),
+                parts.stream().filter(p -> p.getStatus() == StockStatus.IN_STOCK).count(),
+                parts.stream().filter(p -> p.getStatus() == StockStatus.LOW_STOCK).count(),
+                parts.stream().filter(p -> p.getStatus() == StockStatus.OUT_OF_STOCK).count());
+    }
+
+    private static BigDecimal sum(List<SalesDocument> docs, Predicate<SalesDocument> filter) {
+        return docs.stream().filter(filter).map(SalesDocument::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}

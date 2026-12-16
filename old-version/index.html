@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffalo Business Enterprise – Invoices &amp; Quotations</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="brand"><img id="topLogo" src="assets/logo.png" alt=""> <span>Invoices &amp; Quotations</span></div>
+  <nav>
+    <button data-tab="editor" class="tab active">Create / Edit</button>
+    <button data-tab="history" class="tab">Saved Documents</button>
+    <button data-tab="settings" class="tab">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ EDITOR ============ -->
+  <section id="tab-editor" class="tab-panel active">
+    <div class="editor no-print">
+      <div class="row gap">
+        <button class="btn" id="newInvoice">+ New Invoice</button>
+        <button class="btn" id="newQuote">+ New Quotation</button>
+      </div>
+
+      <div class="card">
+        <div class="doc-type">
+          <label><input type="radio" name="dtype" value="invoice" checked> Invoice</label>
+          <label><input type="radio" name="dtype" value="quote"> Quotation</label>
+          <span id="docNoLabel" class="muted"></span>
+        </div>
+
+        <div class="grid2">
+          <label>Date<input type="date" id="fDate"></label>
+          <label><span id="dueLabel">Due date</span><input type="date" id="fDue"></label>
+        </div>
+
+        <h3>Customer</h3>
+        <label>Name<input id="fCustName" list="customerList" placeholder="e.g. Mr. Monatle"></label>
+        <datalist id="customerList"></datalist>
+        <div class="grid2">
+          <label>Phone<input id="fCustPhone"></label>
+          <label>Email<input id="fCustEmail"></label>
+        </div>
+        <label>Address / Vehicle details<textarea id="fCustAddr" rows="2" placeholder="Optional (e.g. Toyota Hilux, ABC 123 GP)"></textarea></label>
+
+        <h3>Items</h3>
+        <table class="items-edit">
+          <thead><tr><th>Description</th><th style="width:60px">Qty</th><th style="width:100px">Unit price (R)</th><th style="width:30px"></th></tr></thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+        <button class="btn small" id="addItem">+ Add item</button>
+
+        <div class="grid2 mt">
+          <label>Discount (R)<input type="number" id="fDiscount" min="0" step="0.01" value="0"></label>
+          <label class="check"><input type="checkbox" id="fVat"> Add VAT (<span id="vatRateLbl">15</span>%)</label>
+        </div>
+
+        <label>Notes (shown on document)<textarea id="fNotes" rows="2"></textarea></label>
+
+        <label id="statusWrap">Status
+          <select id="fStatus"></select>
+        </label>
+      </div>
+
+      <div class="row gap actions">
+        <button class="btn primary" id="saveBtn">Save</button>
+        <button class="btn primary" id="printBtn">Save &amp; Print / PDF</button>
+        <button class="btn" id="convertBtn" hidden>Convert to Invoice</button>
+      </div>
+      <p class="muted small">Tip: in the print window choose <b>“Save as PDF”</b> to get a PDF you can WhatsApp or email to the customer.</p>
+    </div>
+
+    <div class="preview-wrap">
+      <div id="preview" class="page"></div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section id="tab-history" class="tab-panel no-print">
+    <div class="card wide">
+      <div class="row gap">
+        <input id="search" placeholder="Search by number or customer…" style="flex:1">
+        <select id="filterType">
+          <option value="">All</option>
+          <option value="invoice">Invoices</option>
+          <option value="quote">Quotations</option>
+        </select>
+      </div>
+      <div id="summary" class="summary"></div>
+      <table class="list">
+        <thead><tr><th>No.</th><th>Type</th><th>Date</th><th>Customer</th><th class="r">Total</th><th>Status</th><th></th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="tab-settings" class="tab-panel no-print">
+    <div class="card wide">
+      <h3>Company</h3>
+      <div class="grid2">
+        <label>Company name<input id="sName"></label>
+        <label>Trading as<input id="sTa"></label>
+        <label>Tagline<input id="sTagline"></label>
+        <label>Registration no.<input id="sReg"></label>
+        <label>B-BBEE status<input id="sBbbee"></label>
+        <label>Phone<input id="sPhone"></label>
+        <label>Email<input id="sEmail"></label>
+        <label>Address<input id="sAddr"></label>
+      </div>
+      <label>Logo <input type="file" id="sLogo" accept="image/*"></label>
+      <button class="btn small" id="resetLogo">Use default logo</button>
+
+      <h3>Banking details</h3>
+      <div class="grid2">
+        <label>Bank<input id="sBank"></label>
+        <label>Account holder<input id="sHolder"></label>
+        <label>Account no.<input id="sAcc"></label>
+        <label>Branch code<input id="sBranch"></label>
+      </div>
+
+      <h3>Numbering &amp; tax</h3>
+      <div class="grid2">
+        <label>Next invoice number<input type="number" id="sNextInv" min="1"></label>
+        <label>Next quotation number<input type="number" id="sNextQuo" min="1"></label>
+        <label>Invoice payment terms (days)<input type="number" id="sDueDays" min="0"></label>
+        <label>Quotation valid for (days)<input type="number" id="sValidDays" min="0"></label>
+        <label>VAT rate (%)<input type="number" id="sVatRate" step="0.01"></label>
+        <label>VAT number (if registered)<input id="sVatNo"></label>
+      </div>
+
+      <div class="row gap mt">
+        <button class="btn primary" id="saveSettings">Save settings</button>
+      </div>
+
+      <h3>Backup</h3>
+      <p class="muted small">Everything is stored in this browser on this computer. Download a backup regularly.</p>
+      <div class="row gap">
+        <button class="btn" id="exportBtn">Download backup</button>
+        <label class="btn">Restore backup<input type="file" id="importFile" accept=".json" hidden></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast no-print"></div>
+<script src="app.js"></script>
+</body>
+</html>

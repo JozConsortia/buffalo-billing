@@ -1,0 +1,23 @@
+# secrets / machine-specific – never commit
+.env
+.env.*
+!.env.example
+start.local.bat
+
+# dependencies & build output
+node_modules/
+backend/target/
+backend/src/main/resources/static/
+frontend/dist/
+
+# local databases
+backend/data/
+*.mv.db
+*.trace.db
+
+# editor / tool leftovers
+.vscode/
+.idea/
+.github/modernize/
+backend/.github/
+*.log

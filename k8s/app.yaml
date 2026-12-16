@@ -1,0 +1,91 @@
+# The billing system (Spring Boot + built-in React frontend).
+#
+# Replicas: keep 1. Logins are stored in the app's memory (HTTP session), so a second
+# replica would log people out at random unless the ingress uses sticky sessions
+# (see ingress.yaml). Stock and document numbers are safe either way – they are
+# locked in the database.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing
+  namespace: buffalo-billing
+  labels: { app.kubernetes.io/name: billing, app.kubernetes.io/part-of: buffalo-billing }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate           # one version at a time – avoids two apps updating the schema together
+  selector:
+    matchLabels: { app.kubernetes.io/name: billing }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: billing, app.kubernetes.io/part-of: buffalo-billing }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        # wait until MySQL answers, so the app does not crash-loop on first start
+        - name: wait-for-mysql
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z mysql 3306; do echo waiting for mysql; sleep 3; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+      containers:
+        - name: billing
+          # Build and push the image first, then put its full name here, e.g.
+          #   docker build -t registry.example.com/buffalo-billing:1.0.0 .
+          #   docker push registry.example.com/buffalo-billing:1.0.0
+          image: buffalo-billing:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DB_URL
+              value: jdbc:mysql://mysql:3306/buffalo_billing?serverTimezone=Africa/Johannesburg
+            - name: DB_USERNAME
+              value: buffalo
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: buffalo-billing-secrets, key: db-password } }
+            - name: APP_ADMIN_INITIALPASSWORD
+              valueFrom: { secretKeyRef: { name: buffalo-billing-secrets, key: admin-initial-password } }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: tmp            # Tomcat needs a writable temp folder
+              mountPath: /tmp
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36   # up to 3 minutes to start
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 3
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing
+  namespace: buffalo-billing
+  labels: { app.kubernetes.io/name: billing, app.kubernetes.io/part-of: buffalo-billing }
+spec:
+  selector: { app.kubernetes.io/name: billing }
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

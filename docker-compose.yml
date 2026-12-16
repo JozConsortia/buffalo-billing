@@ -1,0 +1,46 @@
+# Runs the billing system + its own MySQL database.
+#
+#   1. copy .env.example to .env and set real passwords
+#   2. docker compose up -d --build
+#   3. open http://localhost:8080   (first login: admin / the APP_ADMIN_PASSWORD from .env)
+#
+# Data is kept in the "mysql-data" volume, so it survives restarts and upgrades.
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: buffalo_billing
+      MYSQL_USER: buffalo
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      TZ: Africa/Johannesburg
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # not published to the host – only the app can reach it
+
+  app:
+    build: .
+    image: buffalo-billing:1.0.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/buffalo_billing?serverTimezone=Africa/Johannesburg
+      DB_USERNAME: buffalo
+      DB_PASSWORD: ${DB_PASSWORD}
+      APP_ADMIN_INITIALPASSWORD: ${APP_ADMIN_PASSWORD:?set APP_ADMIN_PASSWORD in .env}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  mysql-data:

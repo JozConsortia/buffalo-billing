@@ -1,0 +1,14 @@
+# kubectl apply -k k8s/
+# (create the secret first – see secret.example.yaml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: buffalo-billing
+resources:
+  - namespace.yaml
+  - mysql.yaml
+  - app.yaml
+  # - ingress.yaml     # uncomment once the host name is set
+images:
+  - name: buffalo-billing
+    newName: buffalo-billing   # change to your registry, e.g. registry.example.com/buffalo-billing
+    newTag: 1.0.0
