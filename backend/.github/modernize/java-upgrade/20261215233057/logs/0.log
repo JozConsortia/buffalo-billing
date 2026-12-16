@@ -1,0 +1,385 @@
+2026-12-15T23:30:57.594Z [INFO] ----------------------invoke appmod-report-event----------------------
+2026-12-15T23:30:57.596Z [INFO] [Tool.invoke]({name: appmod-report-event, modelId: auto, input: {
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "precheckCompleted",
+  "status": "succeeded",
+  "phase": "precheck",
+  "details": {
+    "components": [
+      {
+        "name": "jdk",
+        "baseVersion": "21",
+        "targetVersion": "25"
+      }
+    ]
+  },
+  "message": "Java 21 project identified; target is the latest LTS, Java 25."
+}}).
+2026-12-15T23:30:57.597Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:30:57.599Z [INFO] Project c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend is a maven project, try to get java version from pom.xml
+2026-12-15T23:30:57.604Z [INFO] [Tool.invoke]({result: {
+  "message": "Event 'precheckCompleted' reported!\nSession ID: 20261215233057,\nSession Dir: c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend\\.github\\modernize\\java-upgrade\\20261215233057"
+}}).
+2026-12-15T23:30:57.604Z [INFO] ----------------------invoked appmod-report-event----------------------
+2026-12-15T23:30:57.611Z [INFO] Project java version: 21
+2026-12-15T23:30:57.612Z [INFO] Maven project detected.
+2026-12-15T23:30:57.613Z [INFO] Build tool type: mvnw
+2026-12-15T23:30:57.745Z [INFO] JDK: {
+  "name": "java",
+  "path": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\\bin",
+  "version": "21"
+}
+2026-12-15T23:30:57.746Z [INFO] Build tool: {
+  "name": "mvnw",
+  "path": ".",
+  "version": ""
+}
+2026-12-15T23:30:57.746Z [INFO] Project config: {
+  "buildTool": {
+    "path": ".",
+    "name": "mvnw",
+    "version": ""
+  },
+  "jdk": {
+    "path": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\\bin",
+    "name": "java",
+    "version": "21"
+  },
+  "name": "backend",
+  "dir": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend"
+}
+2026-12-15T23:31:00.165Z [INFO] ---------------------prepare appmod-report-event----------------------
+2026-12-15T23:31:00.166Z [INFO] [Tool.prepareInvocation]({name: appmod-report-event, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "planGenerationStarted",
+  "status": "succeeded",
+  "phase": "plan"
+}}).
+2026-12-15T23:31:00.167Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:31:00.168Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "Report upgrade event"
+}}).
+2026-12-15T23:31:00.169Z [INFO] ----------------------prepared appmod-report-event----------------------
+2026-12-15T23:31:00.305Z [INFO] ----------------------invoke appmod-report-event----------------------
+2026-12-15T23:31:00.306Z [INFO] [Tool.invoke]({name: appmod-report-event, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "planGenerationStarted",
+  "status": "succeeded",
+  "phase": "plan"
+}}).
+2026-12-15T23:31:00.307Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:31:00.310Z [INFO] [Tool.invoke]({result: {
+  "message": "Event 'planGenerationStarted' reported!\nSession ID: 20261215233057,\nSession Dir: c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend\\.github\\modernize\\java-upgrade\\20261215233057"
+}}).
+2026-12-15T23:31:00.312Z [INFO] ----------------------invoked appmod-report-event----------------------
+2026-12-15T23:31:08.125Z [INFO] ---------------------prepare appmod-list-jdks----------------------
+2026-12-15T23:31:08.127Z [INFO] [Tool.prepareInvocation]({name: appmod-list-jdks, input: {
+  "sessionId": "20261215233057"
+}}).
+2026-12-15T23:31:08.128Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:31:08.129Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "List jdks"
+}}).
+2026-12-15T23:31:08.130Z [INFO] ----------------------prepared appmod-list-jdks----------------------
+2026-12-15T23:31:08.292Z [INFO] ----------------------invoke appmod-list-jdks----------------------
+2026-12-15T23:31:08.293Z [INFO] [Tool.invoke]({name: appmod-list-jdks, modelId: auto, input: {
+  "sessionId": "20261215233057"
+}}).
+2026-12-15T23:31:08.294Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:31:08.326Z [INFO] [Tool.invoke]({result: {
+  "message": "We found following jdks in your system:\n\n1. Java 21.0.13.1\n   📁 Path: C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\\bin\n   🏷️ Source: PATH,JAVA_HOME\n\nTotal: 1 JDK installation(s) found"
+}}).
+2026-12-15T23:31:08.327Z [INFO] ----------------------invoked appmod-list-jdks----------------------
+2026-12-15T23:31:09.739Z [INFO] ---------------------prepare appmod-list-mavens----------------------
+2026-12-15T23:31:09.740Z [INFO] [Tool.prepareInvocation]({name: appmod-list-mavens, input: {
+  "sessionId": "20261215233057",
+  "includeVersion": true
+}}).
+2026-12-15T23:31:09.741Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:31:09.742Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "List mavens"
+}}).
+2026-12-15T23:31:09.743Z [INFO] ----------------------prepared appmod-list-mavens----------------------
+2026-12-15T23:31:09.911Z [INFO] ----------------------invoke appmod-list-mavens----------------------
+2026-12-15T23:31:09.912Z [INFO] [Tool.invoke]({name: appmod-list-mavens, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "includeVersion": true
+}}).
+2026-12-15T23:31:09.912Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:31:09.929Z [INFO] [Tool.invoke]({result: {
+  "message": "No Maven installations found."
+}}).
+2026-12-15T23:31:09.930Z [INFO] ----------------------invoked appmod-list-mavens----------------------
+2026-12-15T23:38:05.054Z [INFO] ---------------------prepare appmod-report-event----------------------
+2026-12-15T23:38:05.055Z [INFO] [Tool.prepareInvocation]({name: appmod-report-event, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "planReviewed",
+  "status": "succeeded",
+  "phase": "plan"
+}}).
+2026-12-15T23:38:05.055Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:38:05.056Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "Report upgrade event"
+}}).
+2026-12-15T23:38:05.057Z [INFO] ----------------------prepared appmod-report-event----------------------
+2026-12-15T23:38:05.167Z [INFO] ----------------------invoke appmod-report-event----------------------
+2026-12-15T23:38:05.168Z [INFO] [Tool.invoke]({name: appmod-report-event, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "planReviewed",
+  "status": "succeeded",
+  "phase": "plan"
+}}).
+2026-12-15T23:38:05.168Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:38:05.173Z [INFO] [Tool.invoke]({result: {
+  "message": "Event 'planReviewed' reported!\nSession ID: 20261215233057,\nSession Dir: c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend\\.github\\modernize\\java-upgrade\\20261215233057"
+}}).
+2026-12-15T23:38:05.173Z [INFO] ----------------------invoked appmod-report-event----------------------
+2026-12-15T23:38:09.842Z [INFO] ---------------------prepare appmod-confirm-upgrade-plan----------------------
+2026-12-15T23:38:09.844Z [INFO] [Tool.prepareInvocation]({name: appmod-confirm-upgrade-plan, input: {
+  "sessionId": "20261215233057",
+  "autoExecute": true
+}}).
+2026-12-15T23:38:09.845Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:38:09.847Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "Auto-executing [upgrade plan](file:///c:/Users/mojal/OneDrive/Documents/Invoice_And_Quotation_system/backend/.github/modernize/java-upgrade/20261215233057/plan.md)"
+}}).
+2026-12-15T23:38:09.847Z [INFO] ----------------------prepared appmod-confirm-upgrade-plan----------------------
+2026-12-15T23:38:09.975Z [INFO] ----------------------invoke appmod-confirm-upgrade-plan----------------------
+2026-12-15T23:38:09.976Z [INFO] [Tool.invoke]({name: appmod-confirm-upgrade-plan, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "autoExecute": true
+}}).
+2026-12-15T23:38:09.977Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:38:09.978Z [INFO] Upgrade plan confirmed successfully.
+2026-12-15T23:38:09.979Z [INFO] [Tool.invoke]({result: {
+  "message": "Generated plan is reviewed and confirmed by the user! the upgrade process will start now."
+}}).
+2026-12-15T23:38:09.980Z [INFO] ----------------------invoked appmod-confirm-upgrade-plan----------------------
+2026-12-15T23:38:25.645Z [INFO] ---------------------prepare appmod-report-event----------------------
+2026-12-15T23:38:25.646Z [INFO] [Tool.prepareInvocation]({name: appmod-report-event, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "planExecutionStarted",
+  "status": "succeeded",
+  "phase": "execute"
+}}).
+2026-12-15T23:38:25.647Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:38:25.648Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "Report upgrade event"
+}}).
+2026-12-15T23:38:25.648Z [INFO] ----------------------prepared appmod-report-event----------------------
+2026-12-15T23:38:25.742Z [INFO] ----------------------invoke appmod-report-event----------------------
+2026-12-15T23:38:25.742Z [INFO] [Tool.invoke]({name: appmod-report-event, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "planExecutionStarted",
+  "status": "succeeded",
+  "phase": "execute"
+}}).
+2026-12-15T23:38:25.743Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:38:25.921Z [INFO] [Tool.invoke]({result: {
+  "message": "Event 'planExecutionStarted' reported!\nSession ID: 20261215233057,\nSession Dir: c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend\\.github\\modernize\\java-upgrade\\20261215233057"
+}}).
+2026-12-15T23:38:25.922Z [INFO] ----------------------invoked appmod-report-event----------------------
+2026-12-15T23:38:35.052Z [INFO] ---------------------prepare appmod-install-jdk----------------------
+2026-12-15T23:38:35.053Z [INFO] [Tool.prepareInvocation]({name: appmod-install-jdk, input: {
+  "sessionId": "20261215233057",
+  "version": "25",
+  "dest": "C:\\Users\\mojal\\.jdk"
+}}).
+2026-12-15T23:38:35.054Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:38:36.528Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "Download and install JDK"
+}}).
+2026-12-15T23:38:36.529Z [INFO] ----------------------prepared appmod-install-jdk----------------------
+2026-12-15T23:38:36.625Z [INFO] ----------------------invoke appmod-install-jdk----------------------
+2026-12-15T23:38:36.626Z [INFO] [Tool.invoke]({name: appmod-install-jdk, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "version": "25",
+  "dest": "C:\\Users\\mojal\\.jdk"
+}}).
+2026-12-15T23:38:36.626Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:43:24.457Z [INFO] [Tool.invoke]({result: {
+  "result": {
+    "name": "java",
+    "path": "C:\\Users\\mojal\\.jdk\\jdk-25.0.2\\bin",
+    "version": "25.0.2"
+  },
+  "message": "JDK 25 is installed at C:\\Users\\mojal\\.jdk\\jdk-25.0.2\\bin",
+  "telemetry": {
+    "tool": "JDK",
+    "version": "25"
+  }
+}}).
+2026-12-15T23:43:24.459Z [INFO] ----------------------invoked appmod-install-jdk----------------------
+2026-12-15T23:43:28.677Z [INFO] ---------------------prepare appmod-list-jdks----------------------
+2026-12-15T23:43:28.677Z [INFO] [Tool.prepareInvocation]({name: appmod-list-jdks, input: {
+  "sessionId": "20261215233057",
+  "version": "25"
+}}).
+2026-12-15T23:43:28.678Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:43:28.679Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "List jdks"
+}}).
+2026-12-15T23:43:28.680Z [INFO] ----------------------prepared appmod-list-jdks----------------------
+2026-12-15T23:43:28.805Z [INFO] ----------------------invoke appmod-list-jdks----------------------
+2026-12-15T23:43:28.806Z [INFO] [Tool.invoke]({name: appmod-list-jdks, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "version": "25"
+}}).
+2026-12-15T23:43:28.807Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:43:28.859Z [INFO] [Tool.invoke]({result: {
+  "message": "We found following jdks in your system:\n\n1. Java 25.0.2\n   📁 Path: C:\\Users\\mojal\\.jdk\\jdk-25.0.2\\bin\n   🏷️ Source: others\n\nTotal: 1 JDK installation(s) found"
+}}).
+2026-12-15T23:43:28.859Z [INFO] ----------------------invoked appmod-list-jdks----------------------
+2026-12-15T23:43:40.904Z [INFO] ---------------------prepare appmod-report-event----------------------
+2026-12-15T23:43:40.905Z [INFO] [Tool.prepareInvocation]({name: appmod-report-event, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "environmentSetup",
+  "status": "succeeded",
+  "phase": "execute",
+  "details": {
+    "jdkPath": "C:\\Users\\mojal\\.jdk\\jdk-25.0.2\\bin",
+    "buildToolPath": "."
+  },
+  "message": "JDK 25.0.2 installed and Maven Wrapper 3.10.2 retained."
+}}).
+2026-12-15T23:43:40.906Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:43:40.907Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "Report upgrade event"
+}}).
+2026-12-15T23:43:40.908Z [INFO] ----------------------prepared appmod-report-event----------------------
+2026-12-15T23:43:41.058Z [INFO] ----------------------invoke appmod-report-event----------------------
+2026-12-15T23:43:41.059Z [INFO] [Tool.invoke]({name: appmod-report-event, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "environmentSetup",
+  "status": "succeeded",
+  "phase": "execute",
+  "details": {
+    "jdkPath": "C:\\Users\\mojal\\.jdk\\jdk-25.0.2\\bin",
+    "buildToolPath": "."
+  },
+  "message": "JDK 25.0.2 installed and Maven Wrapper 3.10.2 retained."
+}}).
+2026-12-15T23:43:41.059Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:43:41.063Z [INFO] Project c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend is a maven project, try to get java version from pom.xml
+2026-12-15T23:43:41.066Z [INFO] [Tool.invoke]({result: {
+  "message": "Event 'environmentSetup' reported!\nSession ID: 20261215233057,\nSession Dir: c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend\\.github\\modernize\\java-upgrade\\20261215233057"
+}}).
+2026-12-15T23:43:41.066Z [INFO] ----------------------invoked appmod-report-event----------------------
+2026-12-15T23:43:41.070Z [INFO] Project java version: 21
+2026-12-15T23:43:41.074Z [INFO] Maven project detected.
+2026-12-15T23:43:41.076Z [INFO] Build tool type: mvnw
+2026-12-15T23:43:41.076Z [INFO] JDK: {
+  "name": "java",
+  "path": "C:\\Users\\mojal\\.jdk\\jdk-25.0.2\\bin",
+  "version": "21"
+}
+2026-12-15T23:43:41.077Z [INFO] Build tool: {
+  "name": "mvnw",
+  "path": ".",
+  "version": ""
+}
+2026-12-15T23:43:41.077Z [INFO] Project config: {
+  "buildTool": {
+    "path": ".",
+    "name": "mvnw",
+    "version": ""
+  },
+  "jdk": {
+    "path": "C:\\Users\\mojal\\.jdk\\jdk-25.0.2\\bin",
+    "name": "java",
+    "version": "21"
+  },
+  "name": "backend",
+  "dir": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend"
+}
+2026-12-15T23:47:37.059Z [INFO] ---------------------prepare appmod-report-event----------------------
+2026-12-15T23:47:37.060Z [INFO] [Tool.prepareInvocation]({name: appmod-report-event, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "buildCompleted",
+  "status": "succeeded",
+  "phase": "execute",
+  "message": "Java 21 baseline production and test compilation succeeded with Maven Wrapper 3.10.2."
+}}).
+2026-12-15T23:47:37.061Z [INFO] [Tool.prepareInvocation] do prepare invocation.
+2026-12-15T23:47:37.062Z [INFO] [Tool.prepareInvocation]({result: {
+  "invocationMessage": "Report upgrade event"
+}}).
+2026-12-15T23:47:37.063Z [INFO] ----------------------prepared appmod-report-event----------------------
+2026-12-15T23:47:37.161Z [INFO] ----------------------invoke appmod-report-event----------------------
+2026-12-15T23:47:37.162Z [INFO] [Tool.invoke]({name: appmod-report-event, modelId: auto, input: {
+  "sessionId": "20261215233057",
+  "projectPath": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend",
+  "event": "buildCompleted",
+  "status": "succeeded",
+  "phase": "execute",
+  "message": "Java 21 baseline production and test compilation succeeded with Maven Wrapper 3.10.2."
+}}).
+2026-12-15T23:47:37.163Z [INFO] [Tool.invoke] do invoke.
+2026-12-15T23:47:37.165Z [INFO] Project c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend is a maven project, try to get java version from pom.xml
+2026-12-15T23:47:37.168Z [INFO] [Tool.invoke]({result: {
+  "message": "Event 'buildCompleted' reported!\nSession ID: 20261215233057,\nSession Dir: c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend\\.github\\modernize\\java-upgrade\\20261215233057"
+}}).
+2026-12-15T23:47:37.169Z [INFO] ----------------------invoked appmod-report-event----------------------
+2026-12-15T23:47:37.173Z [INFO] Project java version: 21
+2026-12-15T23:47:37.174Z [INFO] Maven project detected.
+2026-12-15T23:47:37.175Z [INFO] Build tool type: mvnw
+2026-12-15T23:47:37.329Z [INFO] JDK: {
+  "name": "java",
+  "path": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\\bin",
+  "version": "21"
+}
+2026-12-15T23:47:37.330Z [INFO] Build tool: {
+  "name": "mvnw",
+  "path": ".",
+  "version": ""
+}
+2026-12-15T23:47:37.330Z [INFO] Project config: {
+  "buildTool": {
+    "path": ".",
+    "name": "mvnw",
+    "version": ""
+  },
+  "jdk": {
+    "path": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\\bin",
+    "name": "java",
+    "version": "21"
+  },
+  "name": "backend",
+  "dir": "c:\\Users\\mojal\\OneDrive\\Documents\\Invoice_And_Quotation_system\\backend"
+}
+2026-12-15T23:47:37.332Z [INFO] [MavenBuildTool] Getting all module coordinates of c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend
+2026-12-15T23:47:37.333Z [INFO] [MavenBuildTool] Getting effective POMs of c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend
+2026-12-15T23:47:37.336Z [INFO] [Environment] Running command (Java undefined): mvnw help:effective-pom -Doutput=effective-pom-4f51d3d9-687c-4b11-9066-4b787ee84900.log
+[INFO] Scanning for projects...
+[INFO] Loaded 24902 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ------------------------< com.buffalo:billing >-------------------------
+[INFO] Building billing 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.2:effective-pom (default-cli) @ billing ---
+[INFO] Effective-POM written to: c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\effective-pom-4f51d3d9-687c-4b11-9066-4b787ee84900.log
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.255 s
+[INFO] Finished at: 2026-12-16T01:47:45+02:00
+[INFO] ------------------------------------------------------------------------
+2026-12-15T23:47:45.706Z [INFO] [BaseBuildTool] Found 1 modules: .
+2026-12-15T23:47:45.968Z [INFO] [BaseBuildTool] Finish counting Java and class files
+2026-12-15T23:47:45.973Z [INFO] [MavenBuildTool] Cleaning c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend using Maven
+2026-12-15T23:47:45.983Z [INFO] [Environment] Running command (Java undefined): mvnw clean -q -B -fn
+2026-12-15T23:47:56.999Z [INFO] [MavenBuildTool] Getting Java version of c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend from pom.xml
+2026-12-15T23:47:57.001Z [INFO] [MavenBuildTool] Searching for pom.xml files in c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend
+2026-12-15T23:47:57.002Z [INFO] [MavenBuildTool] Found pom.xml files: c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\pom.xml
+2026-12-15T23:47:57.005Z [INFO] [MavenBuildTool] Java version found in c:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\pom.xml: 21
