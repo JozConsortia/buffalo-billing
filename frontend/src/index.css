@@ -100,7 +100,7 @@ h1, h2, h3 { margin: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- page structure ---------- */
-.page-section { padding: 28px 32px 40px; max-width: 1320px; margin: 0 auto; }
+.page-section { padding: 28px clamp(18px, 2.4vw, 48px) 40px; width: 100%; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
 .page-head h1 { font-size: 25px; font-weight: 700; color: var(--navy); letter-spacing: -.2px; }
 .page-head p { margin: 3px 0 0; }
@@ -137,7 +137,7 @@ h1, h2, h3 { margin: 0; }
 .kpi-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
 
 /* ---------- dashboard ---------- */
-.dash { max-width: 1360px; }
+.dash { }
 
 /* welcome banner */
 .hero {
@@ -267,7 +267,7 @@ h1, h2, h3 { margin: 0; }
 
 /* Compact desktop overview. The document and stock pages have the full lists. */
 @media (min-width: 1101px) {
-  .dash { display: grid; gap: 8px; padding: 8px 20px; }
+  .dash { display: grid; gap: 8px; padding: 8px clamp(18px, 2.4vw, 48px); }
   .dash .hero, .dash .stats, .dash .dash-row, .dash .dash-row > .card { margin: 0; }
   .dash .hero { padding: 11px 18px; gap: 14px; }
   .dash .hero-text { flex: 1 1 320px; min-width: 0; }
@@ -313,6 +313,13 @@ h1, h2, h3 { margin: 0; }
   .dash .sub-title { margin: 5px 0 0; }
   .dash .empty { padding: 10px 6px; }
   .dash .empty svg { width: 22px; height: 22px; }
+}
+
+/* tall screens: room for more of the lists */
+@media (min-width: 1101px) and (min-height: 900px) {
+  .dash .doc-list li:nth-child(-n + 6), .dash .stock-list li:nth-child(-n + 5) { display: flex; }
+  .dash :is(.doc-list, .stock-list) li { padding-block: 6px; }
+  .dash .bars { height: clamp(230px, 100dvh - 680px, 400px); }
 }
 
 @media (min-width: 1101px) and (max-height: 640px) {
@@ -579,7 +586,7 @@ fieldset:disabled .field-clear { display: none; }
 .btn.ghost-danger:hover:not(:disabled) { color: var(--brand-red); border-color: var(--brand-red); background: var(--red-bg); }
 
 /* ---------- editor ---------- */
-.editor-layout { display: grid; grid-template-columns: minmax(420px, 540px) 1fr; gap: 24px; padding: 24px 28px 40px; align-items: start; }
+.editor-layout { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(0, 820px); gap: 28px; padding: 24px clamp(18px, 2.4vw, 48px) 40px; align-items: start; }
 .editor-head { margin-bottom: 14px; }
 .editor-head h1 { font-size: 23px; color: var(--navy); margin-top: 6px; }
 .step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; letter-spacing: 0; }
