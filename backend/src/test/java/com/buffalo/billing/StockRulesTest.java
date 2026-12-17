@@ -229,4 +229,41 @@ class StockRulesTest {
         assertThatThrownBy(() -> parts.adjust(p.getId(), -6, "Damaged")).isInstanceOf(BusinessException.class);
         assertThat(parts.movements(p.getId())).hasSize(2);
     }
+
+    // ---------- automatic part numbers ----------
+
+    private Part auto(String name, int qty) {
+        return parts.create(new PartRequest(null, name, null, new BigDecimal("50.00"), qty, 2));
+    }
+
+    @Test
+    void partNumbersAreGeneratedFromTheName() {
+        assertThat(auto("Service kit", 3).getPartNumber()).isEqualTo("SK-001");
+        assertThat(auto("service KIT", 1).getPartNumber()).isEqualTo("SK-002");
+        assertThat(parts.nextNumber("Service kit")).isEqualTo("SK-003");
+        assertThat(auto("Gear lever knob", 1).getPartNumber()).isEqualTo("GLK-001");
+        assertThat(auto("Bumper", 1).getPartNumber()).isEqualTo("BUM-001");
+    }
+
+    @Test
+    void generatedNumbersContinueAfterExistingCodes() {
+        part("OF-90", 1);                                   // an older, hand-typed code
+        assertThat(auto("Oil filter", 1).getPartNumber()).isEqualTo("OF-091");
+    }
+
+    @Test
+    void numberOfADeletedPartIsNeverReused() {
+        Part kit = auto("Service kit", 5);
+        docs.create(req(DocumentType.INVOICE, line(kit, 1)));   // used on an invoice, so delete only hides it
+        parts.delete(kit.getId());
+        assertThat(auto("Service kit", 1).getPartNumber()).isEqualTo("SK-002");
+    }
+
+    @Test
+    void editingWithoutANumberKeepsTheExistingOne() {
+        Part kit = auto("Service kit", 2);
+        Part edited = parts.update(kit.getId(), new PartRequest("", "Service kit (Hilux)", null, new BigDecimal("60.00"), 2, 2));
+        assertThat(edited.getPartNumber()).isEqualTo("SK-001");
+        assertThat(parts.nameChoices()).contains("Service kit", "Service kit (Hilux)");
+    }
 }

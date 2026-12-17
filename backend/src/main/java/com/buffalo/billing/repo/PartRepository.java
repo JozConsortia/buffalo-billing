@@ -25,4 +25,12 @@ public interface PartRepository extends JpaRepository<Part, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Part> findByPartNumberIgnoreCase(String partNumber);
+
+    /** Every part number (active or deleted) that starts with "PREFIX-", for handing out the next code. */
+    @Query("select p.partNumber from Part p where upper(p.partNumber) like concat(upper(:prefix), '-%')")
+    List<String> partNumbersWithPrefix(@Param("prefix") String prefix);
+
+    /** Distinct names of the parts in use, for the name drop-down. */
+    @Query("select distinct p.name from Part p where p.active = true order by p.name")
+    List<String> activeNames();
 }

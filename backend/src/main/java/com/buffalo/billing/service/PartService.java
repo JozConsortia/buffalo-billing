@@ -2,6 +2,7 @@ package com.buffalo.billing.service;
 
 import com.buffalo.billing.model.Part;
 import com.buffalo.billing.model.StockMovement;
+import com.buffalo.billing.repo.CompanySettingsRepository;
 import com.buffalo.billing.repo.PartRepository;
 import com.buffalo.billing.repo.SalesDocumentRepository;
 import com.buffalo.billing.repo.StockMovementRepository;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
@@ -22,11 +25,35 @@ public class PartService {
     private final PartRepository parts;
     private final StockMovementRepository movements;
     private final SalesDocumentRepository documents;
+    private final CompanySettingsRepository settingsRepo;
+    private final SettingsService settings;
 
-    public PartService(PartRepository parts, StockMovementRepository movements, SalesDocumentRepository documents) {
+    public PartService(PartRepository parts, StockMovementRepository movements, SalesDocumentRepository documents,
+                       CompanySettingsRepository settingsRepo, SettingsService settings) {
         this.parts = parts;
         this.movements = movements;
         this.documents = documents;
+        this.settingsRepo = settingsRepo;
+        this.settings = settings;
+    }
+
+    // ---------- automatic part numbers ----------
+
+    /** Names for the "Add part" drop-down: the standard list first, then any other names already in use. */
+    @Transactional(readOnly = true)
+    public List<String> nameChoices() {
+        var names = new LinkedHashSet<>(PartCodes.CATALOGUE.keySet());
+        for (String n : parts.activeNames()) {
+            if (names.stream().noneMatch(x -> x.equalsIgnoreCase(n))) names.add(n);
+        }
+        return new ArrayList<>(names);
+    }
+
+    /** Preview of the number a new part with this name would get (the real one is fixed when it is saved). */
+    @Transactional(readOnly = true)
+    public String nextNumber(String name) {
+        String prefix = PartCodes.prefixFor(name);
+        return PartCodes.next(prefix, parts.partNumbersWithPrefix(prefix));
     }
 
     @Transactional(readOnly = true)
@@ -42,12 +69,20 @@ public class PartService {
 
     @Transactional
     public Part create(PartRequest req) {
-        String number = req.partNumber().trim();
+        String number = req.partNumber() == null ? "" : req.partNumber().trim();
+        if (number.isEmpty()) {
+            // lock the settings row (same lock as invoice numbers) so two people adding
+            // a part at the same moment cannot be given the same code
+            settings.ensureExists();
+            settingsRepo.findForUpdate().orElseThrow();
+            number = nextNumber(req.name());
+        }
         if (parts.existsByPartNumberIgnoreCase(number)) {
             throw new BusinessException("Part number " + number + " already exists");
         }
         Part p = new Part();
         apply(p, req);
+        p.setPartNumber(number);
         p.setQuantity(req.quantity());
         p = parts.save(p);
         if (req.quantity() > 0) {
@@ -60,11 +95,13 @@ public class PartService {
     public Part update(Long id, PartRequest req) {
         Part p = parts.findByIdForUpdate(id).filter(Part::isActive)
                 .orElseThrow(() -> new NotFoundException("Part not found"));
-        String number = req.partNumber().trim();
+        // the part number stays as it is unless a new one is given
+        String number = req.partNumber() == null || req.partNumber().isBlank() ? p.getPartNumber() : req.partNumber().trim();
         if (parts.existsByPartNumberIgnoreCaseAndIdNot(number, id)) {
             throw new BusinessException("Part number " + number + " already exists");
         }
         apply(p, req);
+        p.setPartNumber(number);
         int delta = req.quantity() - p.getQuantity();
         if (delta != 0) {
             changeStock(p, delta, "Stock count corrected");
@@ -143,7 +180,6 @@ public class PartService {
     }
 
     private static void apply(Part p, PartRequest req) {
-        p.setPartNumber(req.partNumber().trim());
         p.setName(req.name().trim());
         p.setDescription(req.description() == null ? null : req.description().trim());
         p.setUnitPrice(req.unitPrice().setScale(2, RoundingMode.HALF_UP));

@@ -26,6 +26,18 @@ public class PartController {
                 .map(PartResponse::of).toList();
     }
 
+    /** Part names for the "Add part" drop-down. */
+    @GetMapping("/names")
+    public List<String> names() {
+        return service.nameChoices();
+    }
+
+    /** The part number a new part with this name would get, e.g. ?name=Service kit → SK-001. */
+    @GetMapping("/next-number")
+    public java.util.Map<String, String> nextNumber(@RequestParam String name) {
+        return java.util.Map.of("partNumber", service.nextNumber(name));
+    }
+
     @GetMapping("/{id}")
     public PartResponse get(@PathVariable Long id) {
         return PartResponse.of(service.get(id));

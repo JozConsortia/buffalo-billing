@@ -79,6 +79,9 @@ export const api = {
   // ---- parts ----
   parts: () => request<Part[]>('GET', '/api/parts'),
   createPart: (p: PartInput) => request<Part>('POST', '/api/parts', p),
+  partNames: () => request<string[]>('GET', '/api/parts/names'),
+  nextPartNumber: (name: string) =>
+    request<{ partNumber: string }>('GET', '/api/parts/next-number?name=' + encodeURIComponent(name)).then(r => r.partNumber),
   importPrices: (rows: PriceListRow[]) =>
     request<{ added: number; updated: number }>('POST', '/api/parts/price-list', { rows }),
   updatePart: (id: number, p: PartInput) => request<Part>('PUT', `/api/parts/${id}`, p),

@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api } from '../api'
 import { Icon } from '../components/Icon'
 import { PriceListImport } from '../components/PriceListImport'
@@ -169,6 +169,8 @@ export function Inventory({ parts, refresh, toast, isAdmin }: Props) {
   )
 }
 
+const OTHER = '__other__'
+
 function PartForm({ part, onClose, onSaved, toast }: {
   part: Part | null; onClose: () => void; onSaved: (msg: string) => void; toast: (m: string, e?: boolean) => void
 }) {
@@ -177,35 +179,88 @@ function PartForm({ part, onClose, onSaved, toast }: {
         unitPrice: part.unitPrice, quantity: part.quantity, reorderLevel: part.reorderLevel }
     : emptyPart)
   const [busy, setBusy] = useState(false)
+  const [names, setNames] = useState<string[]>([])
+  const [typing, setTyping] = useState(false)          // "Other" chosen: type a new name
+  const [preview, setPreview] = useState('')           // the code a new part will get
   const set = <K extends keyof PartInput>(k: K, v: PartInput[K]) => setF(x => ({ ...x, [k]: v }))
+
+  useEffect(() => {
+    api.partNames().then(list => {
+      setNames(list)
+      // editing a part whose name is not in the list: show it as typed text
+      if (part && !list.some(n => n.toLowerCase() === part.name.toLowerCase())) setTyping(true)
+    }).catch(() => setTyping(true))
+  }, [part])
+
+  // new part: show the code it will get as soon as there is a name
+  useEffect(() => {
+    if (part) return
+    const name = f.name.trim()
+    if (!name) { setPreview(''); return }
+    const t = setTimeout(() => {
+      api.nextPartNumber(name).then(setPreview).catch(() => setPreview(''))
+    }, typing ? 300 : 0)
+    return () => clearTimeout(t)
+  }, [f.name, part, typing])
+
+  const selectValue = typing ? OTHER : (names.find(n => n.toLowerCase() === f.name.toLowerCase()) ?? '')
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (!f.name.trim()) return toast('Choose or type the part name', true)
     setBusy(true)
     try {
-      if (part) await api.updatePart(part.id, f)
-      else await api.createPart(f)
-      onSaved(`${f.name} ${part ? 'updated' : 'added'}`)
+      if (part) {
+        await api.updatePart(part.id, f)
+        onSaved(`${f.name} updated`)
+      } else {
+        const saved = await api.createPart({ ...f, partNumber: '' })   // the server gives the final code
+        onSaved(`${saved.name} added as ${saved.partNumber}`)
+      }
     } catch (err) { toast((err as Error).message, true) } finally { setBusy(false) }
   }
 
   return (
     <Modal title={part ? `Edit ${part.name}` : 'Add a part'} onClose={onClose}>
       <form onSubmit={submit}>
+        <label>Part name *
+          <select value={selectValue} autoFocus={!part} required={!typing} onChange={e => {
+            if (e.target.value === OTHER) { setTyping(true); set('name', '') }
+            else { setTyping(false); set('name', e.target.value) }
+          }}>
+            <option value="" disabled>Choose a part…</option>
+            {names.map(n => <option key={n} value={n}>{n}</option>)}
+            <option value={OTHER}>➕ Other – type a new name</option>
+          </select>
+        </label>
+        {typing && (
+          <label>New part name *
+            <input required autoFocus value={f.name} placeholder="e.g. Gear lever knob" maxLength={200}
+                   onChange={e => set('name', e.target.value)} />
+          </label>
+        )}
+
         <div className="grid2">
-          <label>Part number / code *<input required value={f.partNumber} autoFocus placeholder="e.g. SK-001"
-                                             onChange={e => set('partNumber', e.target.value)} /></label>
+          <div className="code-field">
+            <span className="code-label">Part number {part ? '' : <em>automatic</em>}</span>
+            <span className={'code-value' + (part || preview ? '' : ' empty')}>
+              {part ? part.partNumber : preview || 'Pick a name first'}
+            </span>
+          </div>
           <label>Selling price (R) *<input required type="number" min={0} step="0.01" value={f.unitPrice}
                                            onChange={e => set('unitPrice', Number(e.target.value))} /></label>
         </div>
-        <label>Name *<input required value={f.name} placeholder="e.g. Service Kit" onChange={e => set('name', e.target.value)} /></label>
-        <label>Description<input value={f.description} onChange={e => set('description', e.target.value)} /></label>
+        <label>Description <span className="muted">(e.g. which vehicle it fits)</span>
+          <input value={f.description} placeholder="e.g. Toyota Hilux 2.4 GD-6"
+                 onChange={e => set('description', e.target.value)} />
+        </label>
         <div className="grid2">
           <label>Quantity available *<input required type="number" min={0} step={1} value={f.quantity}
                                             onChange={e => set('quantity', Number(e.target.value))} /></label>
           <label>Warn when stock is at or below<input type="number" min={0} step={1} value={f.reorderLevel}
                                                       onChange={e => set('reorderLevel', Number(e.target.value))} /></label>
         </div>
+        {!part && preview && <p className="muted small">The number is confirmed when you save – if someone else adds the same kind of part at the same moment you get the next one.</p>}
         {part && <p className="muted small">Changing the quantity here is recorded in the stock history as a stock count correction.
           For deliveries use “+ / − Stock”.</p>}
         <div className="row gap end">

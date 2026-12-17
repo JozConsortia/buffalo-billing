@@ -16,7 +16,8 @@ public final class Dto {
     // ---------- parts ----------
 
     public record PartRequest(
-            @NotBlank(message = "Part number is required") @Size(max = 60) String partNumber,
+            // optional: left empty, the system generates it from the name (e.g. Service kit → SK-001)
+            @Size(max = 60) String partNumber,
             @NotBlank(message = "Name is required") @Size(max = 200) String name,
             @Size(max = 1000) String description,
             @NotNull(message = "Price is required") @DecimalMin(value = "0.00", message = "Price cannot be negative") BigDecimal unitPrice,
