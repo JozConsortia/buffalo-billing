@@ -4,11 +4,13 @@ C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\DocumentLine.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\DocumentStatus.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\DocumentType.java
+C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\InvoicePayment.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\Part.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\Role.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\SalesDocument.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\StockMovement.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\StockStatus.java
+C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\model\Vehicle.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\repo\CompanySettingsRepository.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\repo\PartRepository.java
 C:\Users\mojal\OneDrive\Documents\Invoice_And_Quotation_system\backend\src\main\java\com\buffalo\billing\repo\SalesDocumentRepository.java

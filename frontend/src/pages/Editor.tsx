@@ -434,7 +434,12 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
               <Icon name="convert" /> Convert to invoice
             </button>
           )}
-          {initial && isInv && !cancelled && (
+          {initial && isInv && !cancelled && initial.payments.some(p => !p.voidedAt) && (
+            <button className="btn danger" disabled title="Reverse the recorded payments (in the Payments box) before cancelling">
+              <Icon name="ban" /> Cancel invoice
+            </button>
+          )}
+          {initial && isInv && !cancelled && !initial.payments.some(p => !p.voidedAt) && (
             <button className="btn danger" disabled={busy} onClick={() => {
               if (confirm(`Cancel invoice ${initial.displayNumber}? Its parts will be put back in stock.`)) {
                 action(() => api.setStatus(initial.id, 'CANCELLED'), 'Invoice {no} cancelled – stock returned')

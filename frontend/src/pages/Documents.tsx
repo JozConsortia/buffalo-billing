@@ -148,14 +148,14 @@ export function Documents({ onOpen, onNew, onStockChanged, toast, isAdmin }: Pro
                           <Icon name="convert" size={15} /> Invoice
                         </button>
                       )}
-                      {inv && d.status !== 'CANCELLED' && (
+                      {inv && d.status !== 'CANCELLED' && !d.payments.some(p => !p.voidedAt) && (
                         <button className="icon-btn" title="Cancel invoice (returns stock)" onClick={() => {
                           if (confirm(`Cancel ${label}? Its parts will be put back in stock.`)) {
                             run(() => api.setStatus(d.id, 'CANCELLED'), `Invoice ${d.displayNumber} cancelled – stock returned`, true)
                           }
                         }}><Icon name="ban" /></button>
                       )}
-                      {isAdmin && (
+                      {isAdmin && d.payments.length === 0 && (
                         <button className="icon-btn danger" title="Delete" onClick={() => {
                           const extra = inv && d.status !== 'CANCELLED' ? ' Its parts will be put back in stock.' : ''
                           if (confirm(`Delete ${label}? This cannot be undone.${extra}`)) {
