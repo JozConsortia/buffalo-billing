@@ -3,9 +3,9 @@ import { api } from '../api'
 import { DocumentView, ScaledPage, type DocViewModel } from '../components/DocumentView'
 import { Icon } from '../components/Icon'
 import { InvoicePayments } from '../components/InvoicePayments'
+import { ShareBar } from '../components/ShareBar'
 import { ClearInput, ClearTextarea, StatusBadge } from '../components/ui'
 import { addDays, displayStatus, money, round2, statusLabel, todayISO } from '../format'
-import { quoteWhatsAppUrl } from '../quoteShare'
 import {
   QUOTE_STATUSES,
   type DocInput, type DocStatus, type DocType, type Part, type SalesDoc, type Settings, type Vehicle,
@@ -270,6 +270,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
           <div className="alert"><Icon name="ban" /> This invoice is cancelled and its parts were put back in stock. Re-activate it to edit.</div>
         )}
 
+        {initial && <ShareBar doc={initial} settings={settings} unsaved={hasDraft && !cancelled} toast={toast} />}
         {initial && isInv && <InvoicePayments invoice={initial} isAdmin={isAdmin} onUpdated={onSaved} toast={toast} />}
         {!cancelled && hasDraft && <div className="draft-note row between">
           <span className="muted small">{draftUnavailable ? 'Draft storage is unavailable. Save before leaving.' : 'Draft saved on this browser'}</span>
@@ -424,10 +425,6 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
               <Icon name="x" /> Clear form
             </button>
           )}
-          {cancelled && <button className="btn" disabled={busy} onClick={() => window.print()}><Icon name="printer" /> Print</button>}
-          {initial && !isInv && <a className="btn" href={quoteWhatsAppUrl(initial, settings)} target="_blank" rel="noopener noreferrer">
-            Send saved quote on WhatsApp
-          </a>}
           {initial && !isInv && !initial.convertedInvoice && (
             <button className="btn accent" disabled={busy}
                     onClick={() => action(() => api.convert(initial.id), 'Invoice {no} created – parts taken from stock')}>
@@ -453,7 +450,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
             </button>
           )}
         </div>
-        <p className="muted small tip">Tip: in the print window choose <b>“Save as PDF”</b> to get a PDF you can WhatsApp or email.</p>
+        {!initial && <p className="muted small tip">Save first – then you can print it, or send it as a PDF on WhatsApp or by email.</p>}
       </div>
 
       <ScaledPage>

@@ -626,12 +626,22 @@ fieldset:disabled .field-clear { display: none; }
 .draft-note { margin: 0 0 12px; }
 .action-bar a.btn { text-decoration: none; }
 .tip { margin: 10px 2px 0; }
+.share-bar { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 12px; }
+.share-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+  color: var(--navy); font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
+.share-warn { display: inline-flex; align-items: center; gap: 5px; color: var(--warn, #b26a00); font-size: 12.5px; font-weight: 600;
+  text-transform: none; letter-spacing: 0; }
+.share-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-buttons .btn { flex: 1 1 120px; justify-content: center; }
+.share-buttons .btn.wa .icon { color: #1da851; }
+.share-buttons .btn.mail .icon { color: var(--brand-red); }
 .preview-wrap { position: sticky; top: 24px; overflow: auto; max-height: calc(100vh - 48px); border-radius: 6px; }
 .preview-wrap .page { border-radius: 2px; box-shadow: 0 4px 24px rgba(16,32,56,.14); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1250px) {
-  .editor-layout { grid-template-columns: 1fr; }
+  .editor-layout { grid-template-columns: minmax(0, 1fr); }
   .preview-wrap { position: static; max-height: none; }
   .dash-grid { grid-template-columns: 1fr; }
 }
