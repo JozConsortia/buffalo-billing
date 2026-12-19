@@ -53,13 +53,35 @@ export function shareMessage(d: SalesDoc, s: Settings): string {
 
 export const shareSubject = (d: SalesDoc, s: Settings) => `${kind(d)} ${d.displayNumber} from ${s.tradingAs || s.name}`
 
-export function whatsAppUrl(d: SalesDoc, s: Settings): string {
-  return `https://wa.me/${whatsAppNumber(d.customerPhone)}?text=${encodeURIComponent(shareMessage(d, s))}`
+export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+
+export interface Recipient { label: string; value: string }
+
+/** Ready-made choices offered when asking who to send to (the user can always type another). */
+export function recipientChoices(d: SalesDoc, s: Settings, channel: 'wa' | 'mail'): Recipient[] {
+  const out: Recipient[] = []
+  if (channel === 'wa') {
+    if (whatsAppNumber(s.whatsappNumber)) out.push({ label: 'Company', value: s.whatsappNumber.trim() })
+    if (whatsAppNumber(d.customerPhone)) out.push({ label: 'Customer', value: d.customerPhone!.trim() })
+  } else {
+    if (d.customerEmail && isEmail(d.customerEmail)) out.push({ label: 'Customer', value: d.customerEmail.trim() })
+    if (s.email && isEmail(s.email)) out.push({ label: 'Company', value: s.email.trim() })
+  }
+  return out.filter((r, i) => out.findIndex(o => o.value === r.value) === i)
 }
 
-export function emailUrl(d: SalesDoc, s: Settings): string {
-  const to = encodeURIComponent((d.customerEmail ?? '').trim())
-  return `mailto:${to}?subject=${encodeURIComponent(shareSubject(d, s))}&body=${encodeURIComponent(shareMessage(d, s))}`
+/** Opens a WhatsApp chat with the number that was entered. */
+export function whatsAppUrl(d: SalesDoc, s: Settings, to: string): string {
+  const number = whatsAppNumber(to)
+  // not going to the customer directly: say who it is for, so it can be passed on
+  const forWho = number !== whatsAppNumber(d.customerPhone)
+    ? [`📄 ${kind(d)} ${d.displayNumber} for ${[d.customerName, d.customerPhone, d.customerEmail].filter(x => x?.trim()).join(' · ')}`, '', ''].join('\n')
+    : ''
+  return `https://wa.me/${number}?text=${encodeURIComponent(forWho + shareMessage(d, s))}`
+}
+
+export function emailUrl(d: SalesDoc, s: Settings, to: string): string {
+  return `mailto:${to.trim()}?subject=${encodeURIComponent(shareSubject(d, s))}&body=${encodeURIComponent(shareMessage(d, s))}`
 }
 
 /** Draws the A4 document exactly as it prints and turns it into a PDF file. */

@@ -153,6 +153,7 @@ export interface Settings {
   phone: string
   email: string
   address: string
+  whatsappNumber: string
   bankName: string
   accountHolder: string
   accountNo: string

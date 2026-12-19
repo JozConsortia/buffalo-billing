@@ -54,6 +54,11 @@ public class SettingsService {
         s.setPhone(in.getPhone());
         s.setEmail(in.getEmail());
         s.setAddress(in.getAddress());
+        String wa = in.getWhatsappNumber() == null ? "" : in.getWhatsappNumber().trim();
+        if (!wa.isEmpty() && !wa.matches("\\+?[0-9 ()-]{9,20}")) {
+            throw new BusinessException("WhatsApp number should look like 065 708 3067 or +27 65 708 3067");
+        }
+        s.setWhatsappNumber(wa);
         s.setBankName(in.getBankName());
         s.setAccountHolder(in.getAccountHolder());
         s.setAccountNo(in.getAccountNo());

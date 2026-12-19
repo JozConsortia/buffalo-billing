@@ -23,6 +23,10 @@ public class CompanySettings {
     private String email = "";
     private String address = "";
 
+    /** Quotations and invoices are sent to this WhatsApp number, whose owner passes them on. Blank = send to the customer. */
+    public static final String DEFAULT_WHATSAPP = "065 708 3067";
+    private String whatsappNumber = DEFAULT_WHATSAPP;
+
     private String bankName = "Capitec Business Account";
     private String accountHolder = "Buffalo Business Enterprise";
     private String accountNo = "1055976582";
@@ -59,6 +63,9 @@ public class CompanySettings {
     public void setEmail(String email) { this.email = email; }
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+    /** Rows saved before this setting existed have no value yet: they use the company number. */
+    public String getWhatsappNumber() { return whatsappNumber == null ? DEFAULT_WHATSAPP : whatsappNumber; }
+    public void setWhatsappNumber(String whatsappNumber) { this.whatsappNumber = whatsappNumber; }
     public String getBankName() { return bankName; }
     public void setBankName(String bankName) { this.bankName = bankName; }
     public String getAccountHolder() { return accountHolder; }

@@ -66,6 +66,10 @@ export function SettingsPage({ settings, onSaved, toast }: Props) {
           {text('phone', 'Phone')}
           {text('email', 'Email')}
           {text('address', 'Address')}
+          <label>WhatsApp number for sending documents
+            <input value={s.whatsappNumber ?? ''} placeholder='Blank = send to the customer' onChange={e => setS({ ...s, whatsappNumber: e.target.value })} />
+            <span className='muted small'>The WhatsApp button sends quotations and invoices to this number. Leave it empty to send straight to the customer.</span>
+          </label>
         </div>
         {showLogoSettings && <div className="logo-row">
           <img src={s.logo || '/logo.png'} alt="" />

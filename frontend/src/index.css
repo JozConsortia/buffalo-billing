@@ -704,3 +704,9 @@ fieldset:disabled .field-clear { display: none; }
   .doc-table tr, .totals, .bank, .thanks { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.recipient-form .line-error { margin: -4px 0 10px; }
+.recipient-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 12px; }
+.recipient-choices .chip { border: 1px solid var(--line-2); background: #f6f8fb; color: var(--text); border-radius: 999px;
+  padding: 5px 11px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+.recipient-choices .chip:hover { border-color: var(--blue); }
+.recipient-choices .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
