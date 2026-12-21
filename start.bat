@@ -5,6 +5,8 @@ rem Create it with these two lines:
 rem   set DB_USERNAME=buffalo
 rem   set DB_PASSWORD=your-password
 if exist "%~dp0start.local.bat" call "%~dp0start.local.bat"
+rem Supabase: if supabase.local.bat exists (see supabase.local.example.bat) the data lives in Supabase instead of MySQL.
+if exist "%~dp0supabase.local.bat" call "%~dp0supabase.local.bat" && echo Using the Supabase database
 if not defined DB_USERNAME set DB_USERNAME=root
 
 cd /d "%~dp0frontend"

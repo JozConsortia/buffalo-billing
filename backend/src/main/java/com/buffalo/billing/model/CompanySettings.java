@@ -1,6 +1,8 @@
 package com.buffalo.billing.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 
@@ -39,7 +41,8 @@ public class CompanySettings {
     private String vatNo = "";
 
     /** Uploaded logo as a data: URL. Null = use the default logo shipped with the frontend. */
-    @Lob
+    // long text: LONGTEXT on MySQL, TEXT on PostgreSQL / Supabase (a plain @Lob would become an OID there)
+    @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     @Column(length = 16_000_000)
     private String logo;
 

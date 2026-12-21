@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 start.local.bat
+supabase.local.bat
 
 # dependencies & build output
 node_modules/
