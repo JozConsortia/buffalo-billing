@@ -1,0 +1,23 @@
+# Render Blueprint for the Buffalo billing system.
+# Render reads this file when you choose New > Blueprint and pick this repository.
+# The database is Supabase: Render asks you for the three DB_ values (they are never stored in GitHub).
+services:
+  - type: web
+    name: buffalo-billing
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: frankfurt
+    plan: free
+    healthCheckPath: /actuator/health/liveness
+    autoDeploy: true
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: PORT
+        value: "8080"
