@@ -23,7 +23,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<Map<String, String>> business(BusinessException e) {
-        return error(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+        return error(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
     }
 
     @ExceptionHandler(NotFoundException.class)
