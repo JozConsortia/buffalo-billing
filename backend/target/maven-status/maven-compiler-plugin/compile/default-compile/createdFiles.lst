@@ -17,6 +17,7 @@ com\buffalo\billing\web\Dto$StockAdjustRequest.class
 com\buffalo\billing\model\SalesDocument.class
 com\buffalo\billing\model\Part.class
 com\buffalo\billing\service\UserService.class
+com\buffalo\billing\service\PartCodes.class
 com\buffalo\billing\web\Dto$PartRequest.class
 com\buffalo\billing\repo\CompanySettingsRepository.class
 com\buffalo\billing\web\Dto.class
