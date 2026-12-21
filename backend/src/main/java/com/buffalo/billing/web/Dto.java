@@ -123,7 +123,7 @@ public final class Dto {
                     d.getVehicle(), d.getDiscount(), d.isVatEnabled(), d.isVatInclusive(), d.getVatRate(),
                     d.getSubtotal(), d.getVatAmount(), d.getTotal(),
                     d.getNotes(), status,
-                    d.getFromQuoteNumber() == null ? null : String.format("Q%03d", d.getFromQuoteNumber()),
+                    d.getFromQuoteNumber() == null ? null : String.format("Q%04d", d.getFromQuoteNumber()),
                     convertedInvoice,
                     paid, d.balanceDue(), d.getType() == DocumentType.INVOICE
                             ? d.getPayments().stream().map(PaymentResponse::of).toList() : List.of(),

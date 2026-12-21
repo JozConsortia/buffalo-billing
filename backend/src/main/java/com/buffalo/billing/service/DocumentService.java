@@ -242,8 +242,9 @@ public class DocumentService {
             d.setStatus(req.status());
         }
         d.setDate(req.date());
-        int days = d.getType() == DocumentType.INVOICE ? s.getPaymentTermsDays() : s.getQuoteValidDays();
-        d.setDueDate(req.dueDate() != null ? req.dueDate() : req.date().plusDays(days));
+        // Invoices have no due date; a quotation has a "valid until" date.
+        d.setDueDate(d.getType() == DocumentType.INVOICE ? null
+                : req.dueDate() != null ? req.dueDate() : req.date().plusDays(s.getQuoteValidDays()));
         d.setCustomerName(req.customerName().trim());
         d.setCustomerPhone(trim(req.customerPhone()));
         d.setCustomerEmail(trim(req.customerEmail()));

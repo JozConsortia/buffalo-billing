@@ -41,10 +41,8 @@ export const STOCK_LABEL: Record<StockStatus, string> = {
   OUT_OF_STOCK: 'Out of stock',
 }
 
-/** Outstanding invoices past their due date show as overdue. */
-export function displayStatus(d: Pick<SalesDoc, 'type' | 'status' | 'dueDate'>): DocStatus | 'OVERDUE' {
-  if (d.type === 'INVOICE' && (d.status === 'UNPAID' || d.status === 'PART_PAID')
-      && d.dueDate && d.dueDate < todayISO()) return 'OVERDUE'
+/** The status shown on screen (invoices have no due date, so nothing is ever "overdue"). */
+export function displayStatus(d: Pick<SalesDoc, 'status'>): DocStatus {
   return d.status
 }
 

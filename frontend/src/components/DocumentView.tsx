@@ -64,7 +64,7 @@ export function DocumentView({ doc, settings }: { doc: DocViewModel; settings: S
         <div className="meta">
           Date: {longDate(doc.date)}<br />
           <b>To: {customer}</b>
-          {doc.dueDate && <div className="sub">{isInv ? 'Due' : 'Valid until'}: {longDate(doc.dueDate)}</div>}
+          {!isInv && doc.dueDate && <div className="sub">Valid until: {longDate(doc.dueDate)}</div>}
         </div>
       </div>
 

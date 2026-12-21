@@ -101,7 +101,7 @@ public class SalesDocument {
     }
 
     public String getDisplayNumber() {
-        String n = String.format("%03d", number);
+        String n = String.format("%04d", number);
         return type == DocumentType.QUOTE ? "Q" + n : n;
     }
 

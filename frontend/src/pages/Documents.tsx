@@ -13,14 +13,13 @@ interface Props {
   isAdmin: boolean
 }
 
-type Filter = 'ALL' | 'INVOICE' | 'QUOTE' | 'OUTSTANDING' | 'OVERDUE' | 'OPEN_QUOTES'
+type Filter = 'ALL' | 'INVOICE' | 'QUOTE' | 'OUTSTANDING' | 'OPEN_QUOTES'
 
 const FILTERS: { key: Filter; label: string; test: (d: SalesDoc) => boolean }[] = [
   { key: 'ALL', label: 'All', test: () => true },
   { key: 'INVOICE', label: 'Invoices', test: d => d.type === 'INVOICE' },
   { key: 'QUOTE', label: 'Quotations', test: d => d.type === 'QUOTE' },
   { key: 'OUTSTANDING', label: 'Outstanding', test: d => d.type === 'INVOICE' && d.balanceDue > 0 },
-  { key: 'OVERDUE', label: 'Overdue', test: d => displayStatus(d) === 'OVERDUE' },
   { key: 'OPEN_QUOTES', label: 'Open quotes', test: d => d.type === 'QUOTE' && d.status === 'SENT' },
 ]
 
@@ -132,7 +131,7 @@ export function Documents({ onOpen, onNew, onStockChanged, toast, isAdmin }: Pro
                     <td>
                       <StatusBadge status={displayStatus(d)} />
                       {d.status === 'PART_PAID' && <div className="muted small">
-                        {displayStatus(d) === 'OVERDUE' && 'Part paid · '}{money(d.balanceDue)} outstanding
+                        {money(d.balanceDue)} outstanding
                       </div>}
                     </td>
                     <td className="actions" onClick={e => e.stopPropagation()}>

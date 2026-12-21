@@ -51,7 +51,6 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
     const invoices = all.filter(d => d.type === 'INVOICE' && d.status !== 'CANCELLED')
     const quotes = all.filter(d => d.type === 'QUOTE')
     const unpaid = invoices.filter(d => d.balanceDue > 0)
-    const overdue = unpaid.filter(d => displayStatus(d) === 'OVERDUE')
     const monthInv = invoices.filter(d => d.date.startsWith(month))
     const monthQuotes = quotes.filter(d => d.date.startsWith(month))
     const openQuotes = quotes.filter(d => d.status === 'SENT')
@@ -75,7 +74,6 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
 
     return {
       outstanding: unpaid.reduce((total, d) => total + d.balanceDue, 0), unpaidCount: unpaid.length,
-      overdue: overdue.reduce((total, d) => total + d.balanceDue, 0), overdueCount: overdue.length,
       monthTotal: sum(monthInv), monthCount: monthInv.length,
       monthPaid: monthInv.reduce((total, d) => total + d.amountPaid, 0),
       monthVat: monthInv.reduce((total, d) => total + d.vatAmount, 0),
@@ -128,8 +126,8 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
       <div className="stats">
         <Stat tone="warn" icon="wallet" label="Outstanding" value={money(s.outstanding)}
               sub={plural(s.unpaidCount, 'open invoice')} onClick={() => onGo('documents')} />
-        <Stat tone="bad" icon="clock" label="Overdue" value={money(s.overdue)}
-              sub={s.overdueCount ? `${s.overdueCount} past the due date` : 'Nothing overdue'} onClick={() => onGo('documents')} />
+        <Stat tone="ok" icon="check" label={`Received in ${monthName}`} value={money(s.monthPaid)}
+              sub={s.monthTotal ? `${paidPct}% of this month's invoices` : 'No invoices yet this month'} />
         <Stat tone="ok" icon="trending" label={`Invoiced in ${monthName}`} value={money(s.monthTotal)}
               sub={plural(s.monthCount, 'invoice')} />
         <Stat tone="info" icon="quote" label="Open quotations" value={money(s.openQuotes)}

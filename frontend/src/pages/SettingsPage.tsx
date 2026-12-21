@@ -88,7 +88,6 @@ export function SettingsPage({ settings, onSaved, toast }: Props) {
         <div className="grid2">
           {number('nextInvoiceNo', 'Next invoice number')}
           {number('nextQuoteNo', 'Next quotation number')}
-          {number('paymentTermsDays', 'Invoice payment terms (days)')}
           {number('quoteValidDays', 'Quotation valid for (days)')}
           {number('vatRate', 'VAT rate (%)', 0.01)}
           {text('vatNo', 'VAT number (if registered)')}

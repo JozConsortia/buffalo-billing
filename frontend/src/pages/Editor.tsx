@@ -158,10 +158,10 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
     const vatRate = initial?.vatRate ?? settings.vatRate
     const inclusive = vatEnabled && vatInclusive
     const vatAmount = vatEnabled ? round2((subtotal - disc) * vatRate / (inclusive ? 100 + vatRate : 100)) : 0
-    const nextNo = String(isInv ? settings.nextInvoiceNo : settings.nextQuoteNo).padStart(3, '0')
+    const nextNo = String(isInv ? settings.nextInvoiceNo : settings.nextQuoteNo).padStart(4, '0')
     return {
       type, displayNumber: initial?.displayNumber ?? (isInv ? nextNo : 'Q' + nextNo),
-      date, dueDate, customerName, customerPhone, customerEmail, customerAddress, vehicle,
+      date, dueDate: isInv ? null : dueDate, customerName, customerPhone, customerEmail, customerAddress, vehicle,
       lines: viewLines, subtotal, discount: disc, vatEnabled, vatInclusive: inclusive, vatRate, vatAmount,
       total: round2(subtotal - disc + (inclusive ? 0 : vatAmount)), notes, status,
     }
@@ -212,7 +212,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
     if (firstProblem) return toast(firstProblem, true)
 
     const input: DocInput = {
-      type, date, dueDate: dueDate || null,
+      type, date, dueDate: isInv ? null : dueDate || null,
       customerName, customerPhone, customerEmail, customerAddress, vehicle,
       discount: num(discount), vatEnabled, vatInclusive, notes,
       status: initial && !isInv ? status : null,
@@ -302,12 +302,12 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
               <label>Date
                 <input type="date" value={date} onChange={e => {
                   setDate(e.target.value)
-                  if (e.target.value) setDueDate(addDays(e.target.value, defaultDays))
+                  if (e.target.value && !isInv) setDueDate(addDays(e.target.value, defaultDays))
                 }} />
               </label>
-              <label>{isInv ? 'Due date' : 'Valid until'}
+              {!isInv && <label>Valid until
                 <input type="date" value={dueDate ?? ''} onChange={e => setDueDate(e.target.value)} />
-              </label>
+              </label>}
             </div>
             <h3>Vehicle details</h3>
             <div className="grid2">

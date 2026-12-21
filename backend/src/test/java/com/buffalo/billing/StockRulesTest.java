@@ -102,7 +102,7 @@ class StockRulesTest {
         Part empty = part("B", 0);
 
         SalesDocument q = docs.create(req(DocumentType.QUOTE, line(inStock, 3)));
-        assertThat(q.getDisplayNumber()).isEqualTo("Q001");
+        assertThat(q.getDisplayNumber()).isEqualTo("Q0001");
         assertThat(qty(inStock)).isEqualTo(3);
 
         assertThatThrownBy(() -> docs.create(req(DocumentType.QUOTE, line(empty, 1))))
