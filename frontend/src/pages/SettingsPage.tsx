@@ -9,15 +9,14 @@ interface Props {
   toast: (msg: string, error?: boolean) => void
 }
 
-type TextKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings]
-type NumKey = { [K in keyof Settings]: Settings[K] extends number ? K : never }[keyof Settings]
+type TextKey = { [K in keyof Settings]-?: Settings[K] extends string ? K : never }[keyof Settings]
+type NumKey = { [K in keyof Settings]-?: Settings[K] extends number ? K : never }[keyof Settings]
 
 const showLogoSettings = false
 
 export function SettingsPage({ settings, onSaved, toast }: Props) {
   const [s, setS] = useState<Settings>(settings)
   const [busy, setBusy] = useState(false)
-
   const text = (k: TextKey, label: string) => (
     <label>{label}<input value={s[k] ?? ''} onChange={e => setS({ ...s, [k]: e.target.value })} /></label>
   )
@@ -38,7 +37,9 @@ export function SettingsPage({ settings, onSaved, toast }: Props) {
     e.preventDefault()
     setBusy(true)
     try {
-      onSaved(await api.saveSettings(s))
+      const saved = await api.saveSettings(s)
+      onSaved(saved)
+      setS(saved)
       toast('Settings saved')
     } catch (err) { toast((err as Error).message, true) } finally { setBusy(false) }
   }
@@ -66,10 +67,6 @@ export function SettingsPage({ settings, onSaved, toast }: Props) {
           {text('phone', 'Phone')}
           {text('email', 'Email')}
           {text('address', 'Address')}
-          <label>WhatsApp number for sending documents
-            <input value={s.whatsappNumber ?? ''} placeholder='Blank = send to the customer' onChange={e => setS({ ...s, whatsappNumber: e.target.value })} />
-            <span className='muted small'>The WhatsApp button sends quotations and invoices to this number. Leave it empty to send straight to the customer.</span>
-          </label>
         </div>
         {showLogoSettings && <div className="logo-row">
           <img src={s.logo || '/logo.png'} alt="" />
@@ -97,6 +94,7 @@ export function SettingsPage({ settings, onSaved, toast }: Props) {
           {text('vatNo', 'VAT number (if registered)')}
         </div>
       </div>
+
       </div>
       </form>
     </section>
