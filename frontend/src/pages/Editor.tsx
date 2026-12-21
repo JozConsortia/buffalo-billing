@@ -270,7 +270,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
           <div className="alert"><Icon name="ban" /> This invoice is cancelled and its parts were put back in stock. Re-activate it to edit.</div>
         )}
 
-        {initial && <ShareBar doc={initial} unsaved={hasDraft && !cancelled} />}
+        {initial && <ShareBar doc={initial} settings={settings} unsaved={hasDraft && !cancelled} toast={toast} />}
         {initial && isInv && <InvoicePayments invoice={initial} isAdmin={isAdmin} onUpdated={onSaved} toast={toast} />}
         {!cancelled && hasDraft && <div className="draft-note row between">
           <span className="muted small">{draftUnavailable ? 'Draft storage is unavailable. Save before leaving.' : 'Draft saved on this browser'}</span>
@@ -450,7 +450,7 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
             </button>
           )}
         </div>
-        {!initial && <p className="muted small tip">Save first – then you can print it.</p>}
+        {!initial && <p className="muted small tip">Save first – then you can print it or download it as a PDF.</p>}
       </div>
 
       <ScaledPage>
