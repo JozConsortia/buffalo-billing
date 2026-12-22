@@ -32,7 +32,7 @@ Stock, quotations and invoices for **Buffalo Business Enterprise (Pty) Ltd T/A B
 - **One button bar**: when you open a quotation or invoice, every action is in the bar at the bottom of the form: **Save**, **Print**, **Download PDF**, **Clear form**, and **Convert to invoice** or **Cancel invoice**.
   - **Print** prints it on paper. **Download PDF** saves an A4 PDF file, for example `Invoice 0001 - Customer.pdf`. Both look exactly like the original Buffalo design.
   - If you have changed something and not saved it, these buttons read **Save & print** and **Save & download PDF**. They save first, so the paper or file always matches what is stored.
-- **Company details on every printout**: letterhead, phone, email (**info@bautomotive.co.za**), address and Capitec banking details. A super admin changes them under **Settings**.
+- **Company details on every printout**: letterhead, phone (**065 708 3067**), email (**info@bautomotive.co.za**), address and Capitec banking details. A super admin changes them under **Settings**.
 - **Dashboard**: shows outstanding money, money received this month, invoiced this month, open quotations and a sales chart.
 
 ## Logins and roles

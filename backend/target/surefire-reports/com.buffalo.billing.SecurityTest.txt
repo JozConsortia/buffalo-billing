@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.buffalo.billing.SecurityTest
 -------------------------------------------------------------------------------
-Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.234 s -- in com.buffalo.billing.SecurityTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.284 s -- in com.buffalo.billing.SecurityTest

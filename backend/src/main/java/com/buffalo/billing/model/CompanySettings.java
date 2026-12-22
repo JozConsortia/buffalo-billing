@@ -21,7 +21,7 @@ public class CompanySettings {
     private String tagline = "Power  •  Performance  •  Trust  •  Est. 2016";
     private String registrationNo = "2016/340688/07";
     private String bbbeeStatus = "B-BBEE Level 1 Contributor";
-    private String phone = "";
+    private String phone = "065 708 3067";
     private String email = "info@bautomotive.co.za";
     private String address = "";
 
