@@ -19,17 +19,20 @@ Stock, quotations and invoices for **Buffalo Business Enterprise (Pty) Ltd T/A B
   - Use **+ / − Stock** for deliveries and for damaged or lost items. **History** shows every stock change, who made it and why.
   - **Import a price list** from a CSV file (up to 2000 parts at a time).
 - **Quotations**
-  - Numbered **Q0001, Q0002 …**
+  - Numbered **Q0001, Q0002 …** (a new database starts at Q0001).
   - Only parts that are in stock, in the quantity quoted, can go on a quotation.
   - A quotation does **not** take stock. It has a **Valid until** date.
 - **Invoices**
-  - Numbered **0001, 0002 …**
+  - Numbered **0001, 0002 …** (a new database starts at 0001).
   - Invoices have **no due date**.
   - Saving an invoice **takes the parts out of stock**. Editing it moves only the difference, and cancelling or deleting it puts the parts back. An invoice can't sell more than is in stock.
   - **Payments**: record full or part payments. The invoice shows *Unpaid*, *Part paid* or *Paid* and the amount outstanding.
 - **Quote → Invoice** in one click. Stock is checked and taken at that moment.
 - **Service and labour lines** (not from stock), a **discount**, and **VAT** (added on top or included) can be used on both.
-- **Print** or **Download PDF**: every saved quotation and invoice can be printed, or downloaded as an A4 PDF file, for example `Invoice 0001 - Customer.pdf`. Both look exactly like the original Buffalo design.
+- **One button bar**: when you open a quotation or invoice, every action is in the bar at the bottom of the form: **Save**, **Print**, **Download PDF**, **Clear form**, and **Convert to invoice** or **Cancel invoice**.
+  - **Print** prints it on paper. **Download PDF** saves an A4 PDF file, for example `Invoice 0001 - Customer.pdf`. Both look exactly like the original Buffalo design.
+  - If you have changed something and not saved it, these buttons read **Save & print** and **Save & download PDF**. They save first, so the paper or file always matches what is stored.
+- **Company details on every printout**: letterhead, phone, email (**info@bautomotive.co.za**), address and Capitec banking details. A super admin changes them under **Settings**.
 - **Dashboard**: shows outstanding money, money received this month, invoiced this month, open quotations and a sales chart.
 
 ## Logins and roles
@@ -90,6 +93,7 @@ Double-click **start-demo.bat**. It uses a local test database in `backend/data/
 cd backend  && mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # API on :8080
 cd frontend && npm run dev                                            # UI on :5173 (proxies /api)
 cd backend  && mvnw test                                              # 25 tests: stock rules, security, startup
+cd frontend && npx tsc -b && npm run lint                             # type check + lint (both clean, no warnings)
 ```
 `npm run build` writes the UI into `backend/src/main/resources/static`, so the backend serves everything on port 8080. Without `DB_URL` the app uses MySQL on `localhost:3306/buffalo_billing`.
 
