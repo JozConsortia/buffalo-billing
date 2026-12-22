@@ -59,9 +59,9 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
     const todayInv = invoices.filter(d => d.date === today)
 
     // last 6 months, oldest first
-    const now = new Date()
+    const [year, mon] = month.split('-').map(Number)
     const months = Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1)
+      const d = new Date(year, mon - 6 + i, 1)
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
       const inMonth = invoices.filter(x => x.date.startsWith(key))
       return {
@@ -92,7 +92,7 @@ export function Dashboard({ me, parts, onNew, onOpen, onGo, toast }: Props) {
   const out = parts.filter(p => p.status === 'OUT_OF_STOCK').length
   const attention = parts.filter(p => p.status !== 'IN_STOCK').sort((a, b) => a.quantity - b.quantity).slice(0, 5)
   const recent = (docs ?? []).slice(0, 6)
-  const monthName = new Date().toLocaleString('en-ZA', { month: 'long' })
+  const monthName = new Date(`${s.months[5].key}-01T00:00`).toLocaleString('en-ZA', { month: 'long' })
   const paidPct = s.monthTotal ? Math.round(s.monthPaid / s.monthTotal * 100) : 0
 
   const axisMax = niceMax(Math.max(...s.months.map(m => m.total)))

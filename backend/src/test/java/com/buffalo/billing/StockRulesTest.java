@@ -59,7 +59,8 @@ class StockRulesTest {
     void invoiceTakesStockAndCancelReturnsIt() {
         Part p = part("A", 5);
         SalesDocument inv = docs.create(req(DocumentType.INVOICE, line(p, 3)));
-        assertThat(inv.getNumber()).isEqualTo(18);
+        assertThat(inv.getNumber()).isEqualTo(1);
+        assertThat(inv.getDisplayNumber()).isEqualTo("0001");
         assertThat(inv.getTotal()).isEqualByComparingTo("300.00");
         assertThat(qty(p)).isEqualTo(2);
 

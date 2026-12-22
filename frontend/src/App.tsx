@@ -39,14 +39,9 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToastMsg(null), error ? 5000 : 3000)
   }, [])
 
-  const checkLogin = useCallback(async () => {
-    try {
-      setMe(await api.me())
-      setLoadError('')
-    } catch (e) {
-      setLoadError((e as Error).message)
-    }
-  }, [])
+  const checkLogin = useCallback(() => api.me()
+    .then(user => { setMe(user); setLoadError('') })
+    .catch(e => setLoadError((e as Error).message)), [])
 
   useEffect(() => { checkLogin() }, [checkLogin])
 

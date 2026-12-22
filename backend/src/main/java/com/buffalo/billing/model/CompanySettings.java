@@ -31,7 +31,7 @@ public class CompanySettings {
     private String accountNo = "1055976582";
     private String branchCode = "470010  (Universal)";
 
-    private int nextInvoiceNo = 18;
+    private int nextInvoiceNo = 1;
     private int nextQuoteNo = 1;
     private int paymentTermsDays = 7;
     private int quoteValidDays = 30;

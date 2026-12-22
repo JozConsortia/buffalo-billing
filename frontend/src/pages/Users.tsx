@@ -16,9 +16,9 @@ export function Users({ me, toast }: Props) {
   const [editing, setEditing] = useState<AppUser | null>(null)
   const [resetting, setResetting] = useState<AppUser | null>(null)
 
-  const load = useCallback(async () => {
-    try { setUsers(await api.users()) } catch (e) { toast((e as Error).message, true) }
-  }, [toast])
+  const load = useCallback(() => api.users()
+    .then(setUsers)
+    .catch(e => toast((e as Error).message, true)), [toast])
   useEffect(() => { load() }, [load])
 
   const done = async (msg: string) => {

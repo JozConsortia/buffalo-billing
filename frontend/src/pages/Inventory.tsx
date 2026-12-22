@@ -182,6 +182,7 @@ function PartForm({ part, onClose, onSaved, toast }: {
   const [names, setNames] = useState<string[]>([])
   const [typing, setTyping] = useState(false)          // "Other" chosen: type a new name
   const [preview, setPreview] = useState('')           // the code a new part will get
+  const shownPreview = f.name.trim() ? preview : ''      // no name yet: no code to show
   const set = <K extends keyof PartInput>(k: K, v: PartInput[K]) => setF(x => ({ ...x, [k]: v }))
 
   useEffect(() => {
@@ -196,7 +197,7 @@ function PartForm({ part, onClose, onSaved, toast }: {
   useEffect(() => {
     if (part) return
     const name = f.name.trim()
-    if (!name) { setPreview(''); return }
+    if (!name) return
     const t = setTimeout(() => {
       api.nextPartNumber(name).then(setPreview).catch(() => setPreview(''))
     }, typing ? 300 : 0)
@@ -243,8 +244,8 @@ function PartForm({ part, onClose, onSaved, toast }: {
         <div className="grid2">
           <div className="code-field">
             <span className="code-label">Part number {part ? '' : <em>automatic</em>}</span>
-            <span className={'code-value' + (part || preview ? '' : ' empty')}>
-              {part ? part.partNumber : preview || 'Pick a name first'}
+            <span className={'code-value' + (part || shownPreview ? '' : ' empty')}>
+              {part ? part.partNumber : shownPreview || 'Pick a name first'}
             </span>
           </div>
           <label>Selling price (R) *<input required type="number" min={0} step="0.01" value={f.unitPrice}
@@ -260,7 +261,7 @@ function PartForm({ part, onClose, onSaved, toast }: {
           <label>Warn when stock is at or below<input type="number" min={0} step={1} value={f.reorderLevel}
                                                       onChange={e => set('reorderLevel', Number(e.target.value))} /></label>
         </div>
-        {!part && preview && <p className="muted small">The number is confirmed when you save – if someone else adds the same kind of part at the same moment you get the next one.</p>}
+        {!part && shownPreview && <p className="muted small">The number is confirmed when you save – if someone else adds the same kind of part at the same moment you get the next one.</p>}
         {part && <p className="muted small">Changing the quantity here is recorded in the stock history as a stock count correction.
           For deliveries use “+ / − Stock”.</p>}
         <div className="row gap end">

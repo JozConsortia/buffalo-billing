@@ -29,13 +29,9 @@ export function Documents({ onOpen, onNew, onStockChanged, toast, isAdmin }: Pro
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<Filter>('ALL')
 
-  const load = useCallback(async () => {
-    try {
-      const [d, s] = await Promise.all([api.documents(), api.dashboard()])
-      setDocs(d)
-      setDash(s)
-    } catch (e) { toast((e as Error).message, true) }
-  }, [toast])
+  const load = useCallback(() => Promise.all([api.documents(), api.dashboard()])
+    .then(([d, s]) => { setDocs(d); setDash(s) })
+    .catch(e => toast((e as Error).message, true)), [toast])
 
   useEffect(() => { load() }, [load])
 
