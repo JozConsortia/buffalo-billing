@@ -3,7 +3,7 @@ import { api } from '../api'
 import { DocumentView, ScaledPage, type DocViewModel } from '../components/DocumentView'
 import { Icon } from '../components/Icon'
 import { InvoicePayments } from '../components/InvoicePayments'
-import { ShareBar } from '../components/ShareBar'
+import { documentPdf, downloadFile } from '../pdf'
 import { ClearInput, ClearTextarea, StatusBadge } from '../components/ui'
 import { addDays, displayStatus, money, round2, statusLabel, todayISO } from '../format'
 import {
@@ -204,7 +204,25 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
   }
 
   // ---- save ----
-  async function save(print: boolean) {
+  // Print / Download PDF: a saved document with no pending changes goes straight out; otherwise save first.
+  const unsaved = !initial || (hasDraft && !cancelled)
+  const [making, setMaking] = useState(false)
+  async function downloadPdf(doc: SalesDoc) {
+    setMaking(true)
+    try {
+      const file = await documentPdf(doc, settings)
+      downloadFile(file)
+      toast(`Downloaded ${file.name}`)
+    } catch {
+      toast('Could not make the PDF. Try again, or use Print and choose “Save as PDF”.', true)
+    } finally {
+      setMaking(false)
+    }
+  }
+  const print = () => unsaved ? save('print') : window.print()
+  const download = () => unsaved ? save('pdf') : initial && downloadPdf(initial)
+
+  async function save(then: 'none' | 'print' | 'pdf' = 'none') {
     const used = lines.filter(l => l.partId || l.description.trim() || num(l.unitPrice))
     if (!customerName.trim()) return toast('Please enter the customer name', true)
     if (used.length === 0) return toast('Add at least one item', true)
@@ -228,7 +246,8 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
       const saved = initial ? await api.updateDoc(initial.id, input) : await api.createDoc(input)
       removeDraft(draftKey)
       toast(`${isInv ? 'Invoice' : 'Quotation'} ${saved.displayNumber} saved`)
-      onSaved(saved, print)
+      if (then === 'pdf') await downloadPdf(saved)
+      onSaved(saved, then === 'print')
     } catch (e) {
       toast((e as Error).message, true)
     } finally {
@@ -270,7 +289,6 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
           <div className="alert"><Icon name="ban" /> This invoice is cancelled and its parts were put back in stock. Re-activate it to edit.</div>
         )}
 
-        {initial && <ShareBar doc={initial} settings={settings} unsaved={hasDraft && !cancelled} toast={toast} />}
         {initial && isInv && <InvoicePayments invoice={initial} isAdmin={isAdmin} onUpdated={onSaved} toast={toast} />}
         {!cancelled && hasDraft && <div className="draft-note row between">
           <span className="muted small">{draftUnavailable ? 'Draft storage is unavailable. Save before leaving.' : 'Draft saved on this browser'}</span>
@@ -417,9 +435,16 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
 
         <div className="action-bar">
           {!cancelled && <>
-            <button className="btn primary" disabled={busy} onClick={() => save(false)}><Icon name="save" /> Save</button>
-            <button className="btn primary" disabled={busy} onClick={() => save(true)}><Icon name="printer" /> Save &amp; print / PDF</button>
+            <button className="btn primary" disabled={busy || making} onClick={() => save()}><Icon name="save" /> Save</button>
           </>}
+          <button className="btn" disabled={busy || making} onClick={print}
+                  title={unsaved ? 'Save, then print on paper' : 'Print on paper'}>
+            <Icon name="printer" /> {unsaved ? 'Save & print' : 'Print'}
+          </button>
+          <button className="btn" disabled={busy || making} onClick={download}
+                  title={unsaved ? 'Save, then download it as a PDF file' : 'Download it as a PDF file'}>
+            <Icon name="download" /> {making ? 'Making PDF…' : unsaved ? 'Save & download PDF' : 'Download PDF'}
+          </button>
           {!cancelled && (hasCustomer || hasItems || notes) && (
             <button className="btn ghost-danger" disabled={busy} onClick={clearForm} title="Empty every field on this form">
               <Icon name="x" /> Clear form
@@ -450,7 +475,6 @@ export function Editor({ initial, newType, printOnMount, parts, settings, draftO
             </button>
           )}
         </div>
-        {!initial && <p className="muted small tip">Save first – then you can print it or download it as a PDF.</p>}
       </div>
 
       <ScaledPage>

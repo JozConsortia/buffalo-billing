@@ -22,7 +22,7 @@ public class CompanySettings {
     private String registrationNo = "2016/340688/07";
     private String bbbeeStatus = "B-BBEE Level 1 Contributor";
     private String phone = "";
-    private String email = "";
+    private String email = "info@bautomotive.co.za";
     private String address = "";
 
 
